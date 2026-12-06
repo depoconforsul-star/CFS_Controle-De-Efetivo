@@ -3,128 +3,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acesso - Sistema CFS</title>
+    <title>Acesso Interno - Sistema CFS</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
-        body { background-color: #071121; color: #ffffff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-        .container { background: #122544; border: 2px solid #3ae; border-radius: 10px; width: 100%; max-width: 420px; padding: 30px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background-color: #071121; color: #ffffff; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: #122544; border: 2px solid #3ae; border-radius: 10px; width: 100%; max-width: 400px; padding: 30px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7); }
         .header { text-align: center; margin-bottom: 25px; }
-        .header h2 { color: #3ae; font-size: 22px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 5px; }
-        .header p { color: #aaa; font-size: 13px; }
-        .form-group { margin-bottom: 18px; position: relative; }
+        .header h2 { color: #3ae; font-size: 22px; font-weight: 800; letter-spacing: 0.5px; }
+        .header p { color: #aaa; font-size: 13px; margin-top: 5px; }
+        .form-group { margin-bottom: 18px; }
         .form-group label { display: block; font-size: 12px; color: #aaa; margin-bottom: 6px; font-weight: 600; }
-        .form-group input { width: 100%; background: #1b2a47; border: 1px solid rgba(255, 255, 255, 0.15); padding: 10px 14px; border-radius: 6px; color: #fff; font-size: 14px; transition: border-color 0.2s; }
+        .form-group input { width: 100%; background: #1b2a47; border: 1px solid rgba(255, 255, 255, 0.15); padding: 10px 14px; border-radius: 6px; color: #fff; font-size: 14px; }
         .form-group input:focus { outline: none; border-color: #3ae; }
-        .btn { width: 100%; background: linear-gradient(135deg, #0054A6 0%, #003B75 100%); color: white; border: 1px solid rgba(255,255,255,0.25); padding: 12px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 59, 117, 0.4); transition: transform 0.1s, box-shadow 0.1s; margin-top: 10px; }
-        .btn:active { transform: scale(0.98); }
-        .links-container { display: flex; justify-content: space-between; margin-top: 15px; font-size: 12px; }
-        .links-container a { color: #3ae; text-decoration: none; cursor: pointer; }
-        .links-container a:hover { text-decoration: underline; }
-        .box-toggle { display: none; }
-        .box-toggle.active { display: block; }
+        
+        /* ESTILO DO SEU BOTÃO ORIGINAL QUE VOCÊ GOSTOU */
+        .btn-cfs-original {
+            width: 100%;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0054A6 0%, #003B75 100%);
+            color: #FFFFFF;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0, 59, 117, 0.5);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-cfs-original:active {
+            transform: scale(0.98);
+        }
     </style>
 </head>
 <body>
+
     <div class="container">
-        <!-- TELA DE LOGIN -->
-        <div id="box-login" class="box-toggle active">
-            <div class="header">
-                <h2>CONSÓRCIO FORÇA SUL</h2>
-                <p>Controle Operacional - Login</p>
-            </div>
-            <form id="form-login" onsubmit="executarLogin(event)">
-                <div class="form-group">
-                    <label>E-MAIL</label>
-                    <input type="email" id="login-email" required placeholder="seu-email@gestor.com">
-                </div>
-                <div class="form-group">
-                    <label>SENHA</label>
-                    <input type="password" id="login-senha" required placeholder="••••••••">
-                </div>
-                <button type="submit" class="btn">ENTRAR NO SISTEMA</button>
-            </form>
-            <div class="links-container">
-                <a onclick="alternarTela('box-cadastro')">Criar Cadastro</a>
-                <a onclick="alternarTela('box-esqueci')">Perdi a senha</a>
-            </div>
+        <div class="header">
+            <h2>CONSÓRCIO FORÇA SUL</h2>
+            <p>Controle Operacional - Área Restrita</p>
         </div>
-
-        <!-- TELA DE CADASTRO -->
-        <div id="box-cadastro" class="box-toggle">
-            <div class="header">
-                <h2>CRIAR CADASTRO</h2>
-                <p>Insira seus dados para solicitar acesso</p>
+        <form onsubmit="autenticarUsuario(event)">
+            <div class="form-group">
+                <label>USUÁRIO (E-MAIL)</label>
+                <input type="email" id="campo-email" required placeholder="nome@empresa.com" value="admin@forcasul.com">
             </div>
-            <form id="form-cadastro" onsubmit="executarCadastro(event)">
-                <div class="form-group">
-                    <label>E-MAIL CORPORATIVO</label>
-                    <input type="email" id="cad-email" required placeholder="nome@empresa.com">
-                </div>
-                <div class="form-group">
-                    <label>CRIAR SENHA</label>
-                    <input type="password" id="cad-senha" required placeholder="Mínimo 6 caracteres">
-                </div>
-                <div class="form-group">
-                    <label>CONFIRMAR SENHA</label>
-                    <input type="password" id="cad-senha-conf" required placeholder="Repita a senha">
-                </div>
-                <button type="submit" class="btn" style="background: linear-gradient(135deg, #00A859 0%, #006633 100%); box-shadow: 0 4px 10px rgba(0, 168, 89, 0.3);">
-                    SOLICITAR ACESSO
-                </button>
-            </form>
-            <div class="links-container" style="justify-content: center;">
-                <a onclick="alternarTela('box-login')">Já tenho conta? Fazer Login</a>
+            <div class="form-group">
+                <label>SENHA DE ACESSO</label>
+                <input type="password" id="campo-senha" required placeholder="••••••••" value="cfs2026">
             </div>
-        </div>
-
-        <!-- TELA DE RECUPERAÇÃO DE SENHA -->
-        <div id="box-esqueci" class="box-toggle">
-            <div class="header">
-                <h2>RECUPERAR SENHA</h2>
-                <p>Enviaremos um link de redefinição para seu e-mail</p>
-            </div>
-            <form id="form-esqueci" onsubmit="executarRecuperacao(event)">
-                <div class="form-group">
-                    <label>E-MAIL CADASTRADO</label>
-                    <input type="email" id="rec-email" required placeholder="seu-email@empresa.com">
+            
+            <!-- SEU BOTÃO OFICIAL DE VOLTA -->
+            <button type="submit" class="btn-cfs-original">
+                <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M2 4L10 12L2 20V4Z" fill="#29ABE2"/>
+                        <path d="M7 4L15 12L7 20V4Z" fill="#F58220"/>
+                        <path d="M12 4L20 12L12 20V4Z" fill="#00A859"/>
+                    </svg>
+                    <div style="text-align:left;line-height:1.15;">
+                        <div style="font-size:13px;font-weight:800;letter-spacing:0.3px;">ENTRAR NO PAINEL</div>
+                        <div style="font-size:10px;font-weight:500;opacity:0.85;">Acesso Interno CFS</div>
+                    </div>
                 </div>
-                <button type="submit" class="btn" style="background: linear-gradient(135deg, #F58220 0%, #B35300 100%); box-shadow: 0 4px 10px rgba(245, 130, 32, 0.3);">
-                    ENVIAR LINK DE REDEFINIÇÃO
-                </button>
-            </form>
-            <div class="links-container" style="justify-content: center;">
-                <a onclick="alternarTela('box-login')">Voltar para o Login</a>
-            </div>
-        </div>
+                <div style="display:flex;height:4px;width:100%;">
+                    <div style="width:35%;background:#00A859;"></div>
+                    <div style="width:65%;background:#F58220;"></div>
+                </div>
+            </button>
+        </form>
     </div>
 
     <script>
-        function alternarTela(idBox) {
-            document.querySelectorAll('.box-toggle').forEach(box => box.classList.remove('active'));
-            const boxAlvo = document.getElementById(idBox);
-            if (boxAlvo) boxAlvo.classList.add('active');
-        }
+        const usuariosAutorizados = {
+            "admin@forcasul.com": "cfs2026",
+            "usuario1@forcasul.com": "senha123",
+            "administrativo@forcasul.com": "controle10"
+        };
 
-        async function executarLogin(event) {
+        function autenticarUsuario(event) {
             event.preventDefault();
-            alert("Acesso autorizado de teste! Redirecionando...");
-            window.location.href = "dashboard.html";
-        }
+            const email = document.getElementById('campo-email').value.trim();
+            const senha = document.getElementById('campo-senha').value;
 
-        async function executarCadastro(event) {
-            event.preventDefault();
-            if (document.getElementById('cad-senha').value !== document.getElementById('cad-senha-conf').value) {
-                alert("⚠️ As senhas não conferem!");
-                return;
+            if (usuariosAutorizados[email] && usuariosAutorizados[email] === senha) {
+                // Direciona direto para a sua dashboard minúscula
+                window.location.href = "dashboard.html";
+            } else {
+                alert("❌ Usuário ou senha incorretos! Acesso negado.");
             }
-            alert("Solicitação enviada nativamente para o Java! Aguarde aprovação por e-mail.");
-            alternarTela('box-login');
-        }
-
-        async function executarRecuperacao(event) {
-            event.preventDefault();
-            alert("Link enviado para o seu Gmail via gerenciador de tarefas nativo Java.");
-            alternarTela('box-login');
         }
     </script>
 </body>
