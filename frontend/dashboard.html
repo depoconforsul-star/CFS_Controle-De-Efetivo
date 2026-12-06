@@ -18,11 +18,11 @@
         /* Container Principal */
         .main-container { padding: 24px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
         
-        /* BLOCO SUPERIOR CENTRALIZADO */
+        /* BLOCO SUPERIOR CENTRALIZADO CORRIGIDO */
         #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
         
-        /* Coluna da Esquerda: Seletores + Pizza */
-        .pz-left-block { display: flex; flex-direction: column; gap: 20px; min-width: 320px; align-items: center; }
+        /* Coluna da Esquerda: Seletores + Título Técnico + Pizza */
+        .pz-left-block { display: flex; flex-direction: column; gap: 16px; min-width: 320px; align-items: center; }
         
         /* Layout dos Drops Lado a Lado */
         .drops-container { display: flex; gap: 15px; width: 100%; justify-content: space-between; }
@@ -31,6 +31,9 @@
         .cfs-select { background: #1b2a47; border: 1px solid rgba(51,170,238,0.3); border-radius: 5px; color: #fff; padding: 8px 10px; font-size: 12px; outline: none; cursor: pointer; width: 100%; }
         .cfs-select:focus { border-color: #3ae; }
         
+        /* Título de Data recolocado para evitar erro de Null do script */
+        #cfs-pzt { font-size: 13px; font-weight: 800; color: #aaa; letter-spacing: 0.5px; text-transform: uppercase; text-align: center; width: 100%; }
+        
         /* Gráfico de Rosca Super Gigante (230px) */
         #cfs-pzg { width: 230px; height: 230px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0,0,0,0.6); position: relative; }
         #cfs-pzc { width: 174px; height: 174px; background: #122544; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; }
@@ -38,14 +41,14 @@
         /* Métricas Totais do Meio */
         #cfs-pzl { font-size: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 220px; height: 290px; justify-content: center; border-right: 1px solid rgba(255,255,255,0.15); padding-right: 15px; }
         
-        /* Lista de Ausências Empilhada e Compacta na Direita */
+        /* Lista de Ausências Empilhada na Direita */
         #cfs-pzj { font-size: 13px; flex: 1; max-width: 550px; display: flex; flex-direction: column; gap: 6px; padding: 4px; }
         
         /* Barra de Pesquisa */
         .search-box { width: 100%; background: #122544; border: 1px solid rgba(51,170,238,0.15); padding: 14px 20px; border-radius: 6px; color: #fff; font-size: 16px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
         .search-box:focus { outline: none; border-color: #3ae; box-shadow: 0 0 10px rgba(51,170,238,0.4); }
         
-        /* Velas Verticais Mantidas Clássicas */
+        /* Velas Verticais Clássicas */
         .grid-velas-verticais { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; margin-top: 10px; width: 100%; }
         .grid-busca-reta { display: flex; flex-direction: column; gap: 12px; width: 100%; }
     </style>
@@ -69,7 +72,7 @@
 
     <!-- PAINEL CENTRAL -->
     <div class="main-container">
-        <!-- Bloco Superior Reestruturado com os Drops Dinâmicos -->
+        <!-- Bloco Superior Reestruturado com a Tag cfs-pzt Restaurada -->
         <div id="cfs-pz">
             <div class="pz-left-block">
                 <div class="drops-container">
@@ -86,6 +89,8 @@
                         </select>
                     </div>
                 </div>
+                <!-- ID Técnico Restaurado para matar o erro de 'null' do Console -->
+                <div id="cfs-pzt" style="display: none;"></div>
                 <!-- Gráfico de Pizza Centralizado Abaixo -->
                 <div id="cfs-pzg">
                     <div id="cfs-pzc"></div>
@@ -109,7 +114,7 @@
         let dCSV = null;
         let dCg = {};
 
-        // Linha esticada horizontalmente mantida para a pesquisa rápida
+        // Linha esticada horizontalmente para a pesquisa rápida de colaboradores
         const rowH = n => `<div style="padding:14px 20px;background:#122544;border:1px solid rgba(51,170,238,0.15);border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:14px;width:100%;box-shadow:0 4px 10px rgba(0,0,0,0.25);"><div><b style="color:#fff;font-size:15px;display:inline-block;margin-right:15px;">${n.nm}</b><span style="color:#3ae;font-weight:600;font-size:12px;background:rgba(51,170,238,0.1);padding:3px 8px;border-radius:4px;">${n.or}</span></div><span style="background:${n.pr?'#143a24':'#4a1515'};color:${n.pr?'#0f8':'#f66'};padding:5px 12px;border-radius:4px;font-size:12px;font-weight:bold;white-space:nowrap;letter-spacing:0.5px;">${n.st}</span></div>`;
         
         const abrir = (t, l) => {
@@ -167,7 +172,7 @@
             const res = dCSV.filter(f => norm(f.on).includes(q) || norm(f.oc).includes(q) || norm(f.st).includes(q)).map(f => ({ nm: f.on, or: f.oc + ' • ' + f.u, st: f.st, pr: f.pr }));
             cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:20px;font-size:14px;text-align:center;width:100%;">❌ Nenhum colaborador encontrado com este termo.</div>';
         };
-        // ======= INTELIGÊNCIA DE CARGA CORRIGIDA COM RENDERIZAÇÃO IMEDIATA =======
+        // ======= CONEXÃO CORRIGIDA DE ABSTRACÇÃO E ARMAZENAMENTO SEPARADO =======
         const atualizarDrops = () => {
             const entradas = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
             const saidas = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
@@ -179,24 +184,22 @@
                 Object.keys(saidas).sort().map(d => `<option value="${d}">${d}</option>`).join('');
         };
 
-        // CORREÇÃO: Força o gráfico a renderizar na hora que muda o Drop-Entrada
         $('drop-entrada').onchange = e => {
             const dia = e.target.value; if (!dia) return;
             $('drop-saida').value = ""; 
             const banco = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
             dCSV = banco[dia]; 
             $('btn-csv').innerText = dCSV.length + ' Colaboradores'; 
-            plot(dia); // Ativa o motor da pizza imediatamente
+            plot(dia); 
         };
 
-        // CORREÇÃO: Força o gráfico a renderizar na hora que muda o Drop-Saída
         $('drop-saida').onchange = e => {
             const dia = e.target.value; if (!dia) return;
             $('drop-entrada').value = ""; 
             const banco = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
             dCSV = banco[dia]; 
             $('btn-csv').innerText = dCSV.length + ' Colaboradores'; 
-            plot(dia); // Ativa o motor da pizza imediatamente
+            plot(dia); 
         };
 
         const plot = dt => {
@@ -208,7 +211,7 @@
                 dCg[f.u].col.push(item);
             });
             const tot = pg + ag, pp = tot ? Math.round(pg / tot * 100) : 0;
-            $('cfs-pz').style.display = 'flex'; // Exibe o bloco superior inteiro na hora
+            $('cfs-pz').style.display = 'flex'; 
             $('cfs-pzt').innerText = 'EFETIVO' + (dt ? ' • ' + dt : '');
             $('cfs-pzg').style.background = `conic-gradient(#00A859 0% ${pp}%, #E74C3C ${pp}% 100%)`;
             $('cfs-pzc').innerHTML = `<span style="font-size:32px;color:#0f8">${pp}%</span><span style="font-size:11px;color:#aaa;letter-spacing:0.5px">PRESENTE</span>`;
@@ -240,7 +243,6 @@
                 let dt = ''; ls.slice(1).forEach(l => { const c = l.replace(/"/g, '').split(sep); if (!dt && c[3]) dt = c[3].trim(); });
                 if (!dt) { alert("❌ Erro: Data do relatório não encontrada!"); return; }
 
-                // CORREÇÃO: Filtro ultra amplo para capturar qualquer variação de Entrada e Saída
                 const nomeM = f.name.toLowerCase();
                 const ehSaida = nomeM.includes("saida") || nomeM.includes("saída") || nomeM.includes("fechamento") || nomeM.includes("misto") || nomeM.includes("entrada_saida");
                 const chaveBanco = ehSaida ? 'cfs_banco_saida' : 'cfs_banco_entrada';
