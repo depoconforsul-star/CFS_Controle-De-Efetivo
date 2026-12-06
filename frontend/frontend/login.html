@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso Interno - Sistema CFS</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #071121; color: #ffffff; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: #122544; border: 2px solid #3ae; border-radius: 10px; width: 100%; max-width: 400px; padding: 30px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7); }
+        .header { text-align: center; margin-bottom: 25px; }
+        .header h2 { color: #3ae; font-size: 22px; font-weight: 800; letter-spacing: 0.5px; }
+        .header p { color: #aaa; font-size: 13px; margin-top: 5px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 12px; color: #aaa; margin-bottom: 6px; font-weight: 600; }
+        .form-group input { width: 100%; background: #1b2a47; border: 1px solid rgba(255, 255, 255, 0.15); padding: 10px 14px; border-radius: 6px; color: #fff; font-size: 14px; }
+        .form-group input:focus { outline: none; border-color: #3ae; }
+        .btn { width: 100%; background: linear-gradient(135deg, #0054A6 0%, #003B75 100%); color: white; border: 1px solid rgba(255,255,255,0.25); padding: 12px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 59, 117, 0.4); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h2>CONSÓRCIO FORÇA SUL</h2>
+            <p>Controle Operacional - Área Restrita</p>
+        </div>
+        <form onsubmit="autenticarUsuario(event)">
+            <div class="form-group">
+                <label>USUÁRIO (E-MAIL)</label>
+                <input type="email" id="campo-email" required placeholder="nome@empresa.com">
+            </div>
+            <div class="form-group">
+                <label>SENHA DE ACESSO</label>
+                <input type="password" id="campo-senha" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn">ENTRAR NO PAINEL</button>
+        </form>
+    </div>
+
+    <script>
+        // ======= CONTROLE DE ACESSOS INTERNOS (VOCÊ DETERMINA QUEM ENTRA) =======
+        const usuariosAutorizados = {
+            "admin@forcasul.com": "cfs2026",
+            "usuario1@forcasul.com": "senha123",
+            "administrativo@forcasul.com": "controle10"
+        };
+
+        function autenticarUsuario(event) {
+            event.preventDefault();
+            const email = document.getElementById('campo-email').value.trim();
+            const senha = document.getElementById('campo-senha').value;
+
+            // Valida se o e-mail existe na sua lista e se a senha está certa
+            if (usuariosAutorizados[email] && usuariosAutorizados[email] === senha) {
+                alert("Acesso autorizado com sucesso!");
+                window.location.href = "dashboard.html"; // Vai para a sua tela de gráficos
+            } else {
+                alert("❌ Usuário ou senha incorretos! Acesso negado.");
+            }
+        }
+    </script>
+</body>
+</html>

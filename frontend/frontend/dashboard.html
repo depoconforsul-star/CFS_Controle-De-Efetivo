@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Controle - Consórcio Força Sul</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background-color: #071121; color: #ffffff; min-height: 100vh; overflow-x: hidden; }
+        
+        /* Barra Superior */
+        .cfs-header { background: #0c1930; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #3ae; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .cfs-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; letter-spacing: 0.5px; color: #fff; }
+        .cfs-header-buttons { display: flex; gap: 12px; }
+        .cfs-btn-top { background: #1b2a47; border: 1px solid #3ae; color: #fff; padding: 7px 14px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 6px; transition: background 0.2s; }
+        .cfs-btn-top:hover { background: #1b3a6b; }
+        
+        /* Container Principal */
+        .main-container { padding: 20px; max-width: 1300px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        
+        /* Seção do Gráfico de Rosca */
+        #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 18px; border-radius: 8px; justify-content: space-between; gap: 20px; flex-wrap: wrap; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+        .pz-left { display: flex; flex-direction: column; gap: 10px; min-width: 180px; }
+        #cfs-pzt { font-size: 13px; font-weight: 800; color: #3ae; letter-spacing: 0.3px; }
+        #cfs-pzg { width: 110px; height: 110px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 5px 0; }
+        #cfs-pzc { width: 84px; height: 84px; background: #122544; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; }
+        #cfs-pzl { font-size: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 160px; justify-content: center; }
+        #cfs-pzj { font-size: 11px; min-width: 220px; max-height: 130px; overflow-y: auto; background: rgba(0,0,0,0.15); padding: 8px; border-radius: 4px; }
+        
+        /* Barra de Busca */
+        .search-box { width: 100%; background: #122544; border: 1px solid rgba(51,170,238,0.15); padding: 10px 15px; border-radius: 6px; color: #fff; font-size: 14px; }
+        .search-box:focus { outline: none; border-color: #3ae; }
+        
+        /* Grid das Velas / Barras Verticais */
+        #cfs-gc { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 15px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <!-- BARRA SUPERIOR INTEGRADA -->
+    <div class="cfs-header">
+        <div class="cfs-logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M2 4L10 12L2 20V4Z" fill="#29ABE2"/>
+                <path d="M7 4L15 12L7 20V4Z" fill="#F58220"/>
+                <path d="M12 4L20 12L12 20V4Z" fill="#00A859"/>
+            </svg>
+            <span>CONSÓRCIO FORÇA SUL</span>
+        </div>
+        <div class="cfs-header-buttons">
+            <button id="btn-csv" class="cfs-btn-top" style="border-color:#00A859; color:#0f8;">📥 Inserir CSV Dia</button>
+            <button onclick="acessarDadosMestre()" class="cfs-btn-top">🔒 Dados Mestre</button>
+        </div>
+    </div>
+
+    <!-- PAINEL CENTRAL -->
+    <div class="main-container">
+        <!-- Gráfico de Efetivo (Rosca) -->
+        <div id="cfs-pz">
+            <div class="pz-left">
+                <div id="cfs-pzt">EFETIVO</div>
+                <div id="cfs-pzg">
+                    <div id="cfs-pzc"></div>
+                </div>
+            </div>
+            <div id="cfs-pzl"></div>
+            <div id="cfs-pzj"></div>
+        </div>
+
+        <!-- Filtro de Busca -->
+        <input type="text" id="cfs-q" class="search-box" placeholder="🔎 Digite para buscar colaborador, cargo ou situação...">
+
+        <!-- Grid de Gráficos de Categoria (Velas) -->
+        <div id="cfs-gc"></div>
+    </div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const norm = str => (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+
+        let dCSV = null;
+        let dCg = {};
+
+        const rowH = n => `<div style="padding:8px;border-bottom:1px solid #fff1;display:flex;justify-content:space-between;align-items:center;font-size:12px;"><div><b>${n.nm}</b><br><small style="color:#aaa">${n.or}</small></div><span style="background:${n.pr?'#143a24':'#4a1515'};color:${n.pr?'#0f8':'#f66'};padding:2px 8px;border-radius:4px;font-size:10px;font-weight:bold;white-space:nowrap">${n.st}</span></div>`;
+        
+        const abrir = (t, l) => {
+            $('cfs-b')?.remove();
+            const b = document.createElement('div');
+            b.id = 'cfs-b';
+            b.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:460px;max-height:420px;background:#122544;border:2px solid #3ae;border-radius:10px;box-shadow:0 15px 35px #000b;z-index:2147483646;color:#fff;display:flex;flex-direction:column;overflow:hidden;font-family:sans-serif;';
+            b.innerHTML = `<div style="background:#071121;padding:12px 15px;display:flex;justify-content:space-between;align-items:center"><b style="color:#3ae;font-size:14px;">${t} (${l.length})</b><button id="cfs-xb" style="background:#fff2;border:none;color:#fff;border-radius:4px;cursor:pointer;padding:4px 10px;font-weight:bold;">X</button></div><div style="flex:1;overflow-y:auto;padding:8px">${l.map(rowH).join('')}</div>`;
+            document.body.appendChild(b);
+            $('cfs-xb').onclick = () => b.remove();
+        };
+        const grp = c => {
+            let r = c.toUpperCase().trim();
+            if (r.includes('AMBIENT')) return 'MEIO AMBIENTE';
+            if (r.includes('SOLDADOR')) return 'SOLDADOR';
+            if (/CALDEIR|CALDER/.test(r)) return 'CALDEIREIRO';
+            if (r.includes('SEGURAN')) return 'TEC. SEGURANCA';
+            if (r.includes('MECANICA')) return 'TEC. MECANICA';
+            if (/ELETRICA|ELÉTRICA/.test(r)) return 'TEC. ELETRICA';
+            if (/PLANEJAMENTO|PROGRAMADOR/.test(r)) return 'PLANEJAMENTO';
+            if (/MECANICO|MECÂNICO/.test(r)) return 'MECANICO';
+            if (/TECNICO|TÉCNICO/.test(r)) return 'TEC. OPERACIONAL';
+            if (r.includes('ELETRICISTA')) return 'ELETRICISTA';
+            if (r.includes('AJUDANTE')) return 'AJUDANTE';
+            if (/MOTORISTA|OPERADOR|MOTOSSERRA|EMPILHADEIRA|MAQUINAS|MUNCK/.test(r)) return 'OPERADORES / MOTORISTAS';
+            if (r.includes('AUXILIAR DE OBRAS')) return 'AUXILIAR DE OBRAS';
+            if (r.includes('OFICIAL')) return 'OFICIAL';
+            if (r.includes('ENCARREGADO')) return 'ENCARREGADO';
+            if (/ANALISTA|ADMINISTRATIVO|GERAIS|FINANCEIRO|ALMOXARIFE|COMPRADOR/.test(r)) return 'ADMINISTRATIVO / STAFF';
+            if (/SUPERVISOR|COORDENADOR|ENGENHEIRO/.test(r)) return 'SUPERVISAO / ENGENHARIA';
+            return r;
+        };
+
+        const velas = () => {
+            const cg = $('cfs-gc');
+            cg.innerHTML = '';
+            Object.keys(dCg).sort().forEach(k => {
+                const i = dCg[k];
+                i.col.sort((a, b) => a.pr - b.pr);
+                const tp = i.t ? Math.round(i.p / i.t * 100) : 0,
+                      v = document.createElement('div');
+                v.style.cssText = 'display:flex;flex-direction:column;align-items:center;width:138px;background:#fff1;padding:12px 4px;border-radius:6px;cursor:pointer;font-family:sans-serif;';
+                v.onclick = () => abrir(k, i.col);
+                v.innerHTML = `<b style="font-size:9px;color:#aaa;text-align:center;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:8px">${k}</b><div style="width:22px;height:115px;background:#1b2a47;border-radius:3px;overflow:hidden;display:flex;flex-direction:column"><div style="height:${100-tp}%;background:#E74C3C"></div><div style="height:${tp}%;background:#00A859"></div></div><b style="font-size:11px;color:#3ae;margin-top:6px">${i.p}/${i.t}</b>`;
+                cg.appendChild(v);
+            });
+        };
+
+        $('cfs-q').oninput = e => {
+            if (!dCSV) return;
+            const q = norm(e.target.value), cg = $('cfs-gc');
+            if (!q) { velas(); return; }
+            const res = dCSV.filter(f => norm(f.on).includes(q) || norm(f.oc).includes(q) || norm(f.st).includes(q)).map(f => ({ nm: f.on, or: f.oc + ' • ' + f.u, st: f.st, pr: f.pr }));
+            cg.innerHTML = res.length ? `<div style="width:100%;max-height:380px;overflow-y:auto;background:#fff1;border-radius:6px;padding:4px;">${res.map(rowH).join('')}</div>` : '<div style="color:#aaa;padding:10px;font-size:13px;">Nenhum colaborador encontrado.</div>';
+        };
+        const plot = dt => {
+            dCg = {}; let pg = 0, ag = 0, just = {};
+            dCSV.forEach(f => {
+                if (!dCg[f.u]) dCg[f.u] = { t: 0, p: 0, col: [] };
+                dCg[f.u].t++;
+                const item = { nm: f.on, st: f.st, or: f.oc, pr: f.pr };
+                if (f.pr) { dCg[f.u].p++; pg++; } 
+                else { ag++; (just[f.st] = just[f.st] || []).push(item); }
+                dCg[f.u].col.push(item);
+            });
+            const tot = pg + ag, pp = tot ? Math.round(pg / tot * 100) : 0;
+            $('cfs-pz').style.display = 'flex';
+            $('cfs-pzt').innerText = 'EFETIVO' + (dt ? ' • ' + dt : '');
+            $('cfs-pzg').style.background = `conic-gradient(#00A859 0% ${pp}%, #E74C3C ${pp}% 100%)`;
+            $('cfs-pzc').innerHTML = `<span style="font-size:17px;color:#0f8">${pp}%</span><span style="font-size:8px;color:#aaa">PRESENTE</span>`;
+            $('cfs-pzl').innerHTML = `<div style="display:flex;justify-content:space-between;width:150px;"><span>Presentes:</span><b style="color:#0f8">${pg} (${pp}%)</b></div><div style="display:flex;justify-content:space-between;width:150px;"><span>Ausentes:</span><b style="color:#f66">${ag} (${100-pp}%)</b></div><div style="display:flex;justify-content:space-between;width:150px;border-top:1px solid #fff2;margin-top:4px;padding-top:4px"><span>Total:</span><b style="color:#3ae">${tot}</b></div>`;
+            
+            const pzj = $('cfs-pzj');
+            pzj.innerHTML = ag ? '<b style="color:#3ae;display:block;margin-bottom:4px">AUSÊNCIAS (Clique):</b>' : '';
+            Object.entries(just).sort((a, b) => b[1].length - a[1].length).forEach(([k, arr]) => {
+                const pa = ag ? Math.round(arr.length / ag * 100) : 0, r = document.createElement('div');
+                r.style.cssText = 'display:flex;justify-content:space-between;padding:4px 6px;margin:2px -6px;border-radius:4px;color:#ddd;cursor:pointer;';
+                r.onmouseenter = () => r.style.background = '#fff1';
+                r.onmouseleave = () => r.style.background = '';
+                r.onclick = () => abrir(k, arr);
+                r.innerHTML = `<span style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">• ${k}</span><b style="color:#fbbf24">${arr.length} (${pa}%)</b>`;
+                pzj.appendChild(r);
+            });
+            $('cfs-q').value = ''; velas();
+        };
+
+        $('btn-csv').onclick = () => {
+            const i = document.createElement('input'); i.type = 'file'; i.accept = '.csv';
+            i.onchange = async e => {
+                const f = e.target.files[0]; if (!f) return;
+                const b = await f.arrayBuffer();
+                let t = new TextDecoder('utf-8').decode(b);
+                if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(b);
+                const ls = t.split(/\r?\n/).filter(l => l.trim()), sep = ls[0].includes(';') ? ';' : ',', mp = [];
+                let dt = '';
+                ls.slice(1).forEach(l => {
+                    const c = l.replace(/"/g, '').split(sep);
+                    if (c.length > 4) {
+                        if (!dt && c[3]) dt = c[3].trim();
+                        const on = c[1].trim(), n = norm(on), oc = c[2].trim(), u = grp(oc), ev = (c[4] || '').trim(), sv = (c[5] || '').trim().replace(/Justificado/gi, '').trim(), eh = /\d{1,2}:\d{2}/.test(ev);
+                        let st = eh ? (sv && sv !== ev ? ev + ' - ' + sv.toUpperCase() : ev + ' TRAB.') : (!ev || ev.toUpperCase().includes('FALTA') ? 'FALTA' : (ev.toUpperCase().includes('FOLGA') ? 'FOLGA' : ev.replace(/Justificado/gi, '').trim().toUpperCase()));
+                        if (n && on !== c[0].trim()) mp.push({ n, oc, u, pr: eh, st, on });
+                    }
+                });
+                dCSV = mp; $('btn-csv').innerText = mp.length + ' Colaboradores'; plot(dt);
+            };
+            i.click();
+        };
+
+        function acessarDadosMestre() {
+            const senhaMestreDefinida = "admin@cfs2026"; 
+            const senhaDigitada = prompt("🔒 Área Restrita do Gestor.\nDigite a senha de administrador para acessar os Dados Mestre:");
+            if (senhaDigitada === null) return; 
+            if (senhaDigitada === senhaMestreDefinida) {
+                alert("🔓 Acesso concedido! Abrindo gerenciamento de Dados Mestre...");
+                window.location.href = "dados_mestre.html"; 
+            } else {
+                alert("❌ Senha de administrador incorreta! Acesso negado.");
+            }
+        }
+    </script>
+</body>
+</html>
