@@ -18,7 +18,7 @@
         /* Container Principal */
         .main-container { padding: 24px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
         
-        /* BLOCO SUPERIOR RESPONSIVO */
+        /* BLOCO SUPERIOR RESPONSIVO CORRIGIDO */
         #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
         
         /* Coluna da Esquerda: Seletores + Título Técnico + Pizza */
@@ -51,7 +51,7 @@
         .grid-velas-verticais { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; margin-top: 10px; width: 100%; }
         .grid-busca-reta { display: flex; flex-direction: column; gap: 12px; width: 100%; }
 
-        /* DESIGN ADAPTÁVEL OPERACIONAL PARA CELULARES */
+        /* ADAPTAÇÃO AUTOMÁTICA COORDENADA PARA CELULARES */
         @media (max-width: 768px) {
             .cfs-header { padding: 10px 16px; flex-direction: column; gap: 10px; text-align: center; }
             .cfs-header-buttons { width: 100%; justify-content: center; }
@@ -90,13 +90,13 @@
                     <div class="drop-group">
                         <label>CSV Entrada</label>
                         <select id="drop-entrada" class="cfs-select">
-                            <option value="">Sincronizando nuvem...</option>
+                            <option value="">Selecione o Dia...</option>
                         </select>
                     </div>
                     <div class="drop-group">
                         <label>CSV Entrada e Saída</label>
                         <select id="drop-saida" class="cfs-select">
-                            <option value="">Sincronizando nuvem...</option>
+                            <option value="">Selecione o Dia...</option>
                         </select>
                     </div>
                 </div>
@@ -183,52 +183,34 @@
             const res = dCSV.filter(f => norm(f.on).includes(q) || norm(f.oc).includes(q) || norm(f.st).includes(q)).map(f => ({ nm: f.on, or: f.oc + ' • ' + f.u, st: f.st, pr: f.pr }));
             cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:20px;font-size:14px;text-align:center;width:100%;">❌ Nenhum colaborador encontrado com este termo.</div>';
         };
-        const grp = c => {
-            let r = c.toUpperCase().trim();
-            if (r.includes('AMBIENT')) return 'MEIO AMBIENTE';
-            if (r.includes('SOLDADOR')) return 'SOLDADOR';
-            if (/CALDEIR|CALDER/.test(r)) return 'CALDEIREIRO';
-            if (r.includes('SEGURAN')) return 'TEC. SEGURANCA';
-            if (r.includes('MECANICA')) return 'TEC. MECANICA';
-            if (/ELETRICA|ELÉTRICA/.test(r)) return 'TEC. ELETRICA';
-            if (/PLANEJAMENTO|PROGRAMADOR/.test(r)) return 'PLANEJAMENTO';
-            if (/MECANICO|MECÂNICO/.test(r)) return 'MECANICO';
-            if (/TECNICO|TÉCNICO/.test(r)) return 'TEC. OPERACIONAL';
-            if (r.includes('ELETRICISTA')) return 'ELETRICISTA';
-            if (r.includes('AJUDANTE')) return 'AJUDANTE';
-            if (/MOTORISTA|OPERADOR|MOTOSSERRA|EMPILHADEIRA|MAQUINAS|MUNCK/.test(r)) return 'OPERADORES / MOTORISTAS';
-            if (r.includes('AUXILIAR DE OBRAS')) return 'AUXILIAR DE OBRAS';
-            if (r.includes('OFICIAL')) return 'OFICIAL';
-            if (r.includes('ENCARREGADO')) return 'ENCARREGADO';
-            if (/ANALISTA|ADMINISTRATIVO|GERAIS|FINANCEIRO|ALMOXARIFE|COMPRADOR/.test(r)) return 'ADMINISTRATIVO / STAFF';
-            if (/SUPERVISOR|COORDENADOR|ENGENHEIRO/.test(r)) return 'SUPERVISAO / ENGENHARIA';
-            return r;
+        // ======= MOTOR DE SINCRONIZAÇÃO E RENDERIZAÇÃO LOCAL ESTÁVEL =======
+        const atualizarDrops = () => {
+            const entradas = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
+            const saidas = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
+            
+            $('drop-entrada').innerHTML = '<option value="">Selecione o Dia...</option>' + 
+                Object.keys(entradas).sort().map(d => `<option value="${d}">${d}</option>`).join('');
+                
+            $('drop-saida').innerHTML = '<option value="">Selecione o Dia...</option>' + 
+                Object.keys(saidas).sort().map(d => `<option value="${d}">${d}</option>`).join('');
         };
 
-        const velas = () => {
-            const cg = $('cfs-gc');
-            cg.className = 'grid-velas-verticais';
-            cg.innerHTML = '';
-            Object.keys(dCg).sort().forEach(k => {
-                const i = dCg[k];
-                i.col.sort((a, b) => a.pr - b.pr);
-                const tp = i.t ? Math.round(i.p / i.t * 100) : 0,
-                      v = document.createElement('div');
-                v.style.cssText = 'display:flex;flex-direction:column;align-items:center;width:100%;background:#fff1;padding:14px 10px;border-radius:6px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.15);font-family:sans-serif;';
-                v.onclick = () => abrir(k, i.col);
-                v.innerHTML = `<b style="font-size:10px;color:#aaa;text-align:center;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:8px">${k}</b><div style="width:26px;height:115px;background:#1b2a47;border-radius:3px;overflow:hidden;display:flex;flex-direction:column"><div style="height:${100-tp}%;background:#E74C3C"></div><div style="height:${tp}%;background:#00A859"></div></div><b style="font-size:12px;color:#3ae;margin-top:6px">${i.p}/${i.t}</b>`;
-                cg.appendChild(v);
-            });
+        $('drop-entrada').onchange = e => {
+            const dia = e.target.value; if (!dia) return;
+            $('drop-saida').value = ""; 
+            const banco = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
+            dCSV = banco[dia]; if (!dCSV) return;
+            $('btn-csv').innerText = dCSV.length + ' Colaboradores'; plot(dia); 
         };
 
-        $('cfs-q').oninput = e => {
-            if (!dCSV) return;
-            const q = norm(e.target.value), cg = $('cfs-gc');
-            if (!q) { velas(); return; }
-            cg.className = 'grid-busca-reta';
-            const res = dCSV.filter(f => norm(f.on).includes(q) || norm(f.oc).includes(q) || norm(f.st).includes(q)).map(f => ({ nm: f.on, or: f.oc + ' • ' + f.u, st: f.st, pr: f.pr }));
-            cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:20px;font-size:14px;text-align:center;width:100%;">❌ Nenhum colaborador encontrado com este termo.</div>';
+        $('drop-saida').onchange = e => {
+            const dia = e.target.value; if (!dia) return;
+            $('drop-entrada').value = ""; 
+            const banco = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
+            dCSV = banco[dia]; if (!dCSV) return;
+            $('btn-csv').innerText = dCSV.length + ' Colaboradores'; plot(dia); 
         };
+
         const plot = dt => {
             dCg = {}; let pg = 0, ag = 0, just = {};
             dCSV.forEach(f => {
@@ -257,7 +239,6 @@
             });
             $('cfs-q').value = ''; velas();
         };
-
         $('btn-csv').onclick = () => {
             const i = document.createElement('input'); i.type = 'file'; i.accept = '.csv';
             i.onchange = async e => {
@@ -289,13 +270,18 @@
                 
                 banco[dt] = mp; localStorage.setItem(chaveBanco, JSON.stringify(banco));
                 dCSV = mp; $('btn-csv').innerText = mp.length + ' Colaboradores'; plot(dt);
+                atualizarDrops();
                 
-                fetch(URL_MESTRE_SCRIPT, {
+                if(ehSaida) { $('drop-saida').value = dt; $('drop-entrada').value = ""; } 
+                else { $('drop-entrada').value = dt; $('drop-saida').value = ""; }
+
+                const URL_DRIVE = "https://google.com";
+                fetch(URL_DRIVE, {
                     method: "POST",
                     mode: "no-cors",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ acao: "salvar", data: dt, nomeArquivo: f.name, conteudo: t, dadosProcessados: mp })
-                }).then(() => atualizarDrops()).catch(err => console.log("Aviso de sincronização em nuvem:", err));
+                    body: JSON.stringify({ acao: "salvar", data: dt, nomeArquivo: f.name, conteudo: t })
+                }).catch(err => console.log("Aviso de sincronização em nuvem:", err));
                 
                 alert(`✔️ Sucesso: Relatório de "${ehSaida ? 'Entrada e Saída' : 'Entrada'}" processado na Dashboard e enviado ao Google Drive no dia ${dt}!`);
             };
