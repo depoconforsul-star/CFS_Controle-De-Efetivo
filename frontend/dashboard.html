@@ -18,8 +18,8 @@
         /* Container Principal */
         .main-container { padding: 24px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
         
-        /* BLOCO SUPERIOR CENTRALIZADO CORRIGIDO */
-        #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+        /* BLOCO SUPERIOR REESTRUTURADO */
+        #cfs-pz { background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
         
         /* Coluna da Esquerda: Seletores + Título Técnico + Pizza */
         .pz-left-block { display: flex; flex-direction: column; gap: 16px; min-width: 320px; align-items: center; }
@@ -31,7 +31,7 @@
         .cfs-select { background: #1b2a47; border: 1px solid rgba(51,170,238,0.3); border-radius: 5px; color: #fff; padding: 8px 10px; font-size: 12px; outline: none; cursor: pointer; width: 100%; }
         .cfs-select:focus { border-color: #3ae; }
         
-        /* Título de Data recolocado para evitar erro de Null do script */
+        /* Título de Data */
         #cfs-pzt { font-size: 13px; font-weight: 800; color: #aaa; letter-spacing: 0.5px; text-transform: uppercase; text-align: center; width: 100%; }
         
         /* Gráfico de Rosca Super Gigante (230px) */
@@ -72,8 +72,8 @@
 
     <!-- PAINEL CENTRAL -->
     <div class="main-container">
-        <!-- Bloco Superior Reestruturado com a Tag cfs-pzt Restaurada -->
-        <div id="cfs-pz">
+        <!-- Bloco Superior com os Drops Dinâmicos -->
+        <div id="cfs-pz" style="display: flex;">
             <div class="pz-left-block">
                 <div class="drops-container">
                     <div class="drop-group">
@@ -89,7 +89,7 @@
                         </select>
                     </div>
                 </div>
-                <!-- ID Técnico Restaurado para matar o erro de 'null' do Console -->
+                <!-- ID Técnico para Data -->
                 <div id="cfs-pzt" style="display: none;"></div>
                 <!-- Gráfico de Pizza Centralizado Abaixo -->
                 <div id="cfs-pzg">
@@ -172,7 +172,7 @@
             const res = dCSV.filter(f => norm(f.on).includes(q) || norm(f.oc).includes(q) || norm(f.st).includes(q)).map(f => ({ nm: f.on, or: f.oc + ' • ' + f.u, st: f.st, pr: f.pr }));
             cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:20px;font-size:14px;text-align:center;width:100%;">❌ Nenhum colaborador encontrado com este termo.</div>';
         };
-        // ======= CONEXÃO CORRIGIDA DE ABSTRACÇÃO E ARMAZENAMENTO SEPARADO =======
+        // ======= INTELIGÊNCIA DE CONTEÚDO DRIVE LOCAL E ARMAZENAMENTO SEPARADO =======
         const atualizarDrops = () => {
             const entradas = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
             const saidas = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
@@ -240,12 +240,14 @@
                 if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(b);
                 
                 const ls = t.split(/\r?\n/).filter(l => l.trim()), sep = ls[0].includes(';') ? ';' : ',';
+                
+                // NOVO MOTOR: Lê a primeira linha real para checar o cabeçalho internamente
+                const cabecalho = ls[0].toLowerCase();
+                const ehSaida = cabecalho.includes("saida") || cabecalho.includes("saída");
+                const chaveBanco = ehSaida ? 'cfs_banco_saida' : 'cfs_banco_entrada';
+
                 let dt = ''; ls.slice(1).forEach(l => { const c = l.replace(/"/g, '').split(sep); if (!dt && c[3]) dt = c[3].trim(); });
                 if (!dt) { alert("❌ Erro: Data do relatório não encontrada!"); return; }
-
-                const nomeM = f.name.toLowerCase();
-                const ehSaida = nomeM.includes("saida") || nomeM.includes("saída") || nomeM.includes("fechamento") || nomeM.includes("misto") || nomeM.includes("entrada_saida");
-                const chaveBanco = ehSaida ? 'cfs_banco_saida' : 'cfs_banco_entrada';
 
                 let banco = JSON.parse(localStorage.getItem(chaveBanco) || '{}');
                 if (banco[dt]) { alert(`❌ Erro: O CSV do dia ${dt} para esta categoria já foi importado!\nCarga bloqueada para evitar duplicidade.`); return; }
@@ -267,7 +269,7 @@
                 if(ehSaida) { $('drop-saida').value = dt; $('drop-entrada').value = ""; } 
                 else { $('drop-entrada').value = dt; $('drop-saida').value = ""; }
                 
-                alert(`✔️ Carga realizada e armazenada em "${ehSaida ? 'Entrada e Saída' : 'Entrada'}" para o dia ${dt}!`);
+                alert(`✔️ Sucesso: Identificado relatório de "${ehSaida ? 'Entrada e Saída' : 'Entrada'}" e armazenado no dia ${dt}!`);
             };
             i.click();
         };
