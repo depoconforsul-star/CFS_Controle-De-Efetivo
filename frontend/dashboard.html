@@ -116,16 +116,16 @@
         <!-- Grid que alterna dinamicamente de Velas para Busca -->
         <div id="cfs-gc" class="grid-velas-verticais"></div>
     </div>
+
     <script>
         const $ = id => document.getElementById(id);
         const norm = str => (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
         
         // LINK OFICIAL DA IMPLANTAÇÃO GOOGLE APPS SCRIPT
-        const URL_DRIVE = "https://script.google.com/macros/s/AKfycby0VVuxwr4kN0EQWK1-KV6qY6J7lJI-RWThjVZ-xsZfYEq-1-jf3VdU9fHVmxup9YVW/exec";
+        const URL_DRIVE = "https://google.com";
 
         let dCSV = null;
         let dCg = {};
-
         const rowH = n => `<div style="padding:14px 20px;background:#122544;border:1px solid rgba(51,170,238,0.15);border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:14px;width:100%;box-shadow:0 4px 10px rgba(0,0,0,0.25);"><div><b style="color:#fff;font-size:15px;display:inline-block;margin-right:15px;">${n.nm}</b><span style="color:#3ae;font-weight:600;font-size:12px;background:rgba(51,170,238,0.1);padding:3px 8px;border-radius:4px;">${n.or}</span></div><span style="background:${n.pr?'#143a24':'#4a1515'};color:${n.pr?'#0f8':'#f66'};padding:5px 12px;border-radius:4px;font-size:12px;font-weight:bold;white-space:nowrap;letter-spacing:0.5px;">${n.st}</span></div>`;
         
         const abrir = (t, l) => {
@@ -194,7 +194,7 @@
             let nuvemSaidas = [];
 
             try {
-                const resp = await fetch(URL_DRIVE + "?t=" + Date.now());
+                const resp = await fetch(URL_DRIVE + "?t=" + Date.now(), { redirect: "follow" });
                 const nuvem = await resp.json();
                 nuvemEntradas = nuvem.entradas || [];
                 nuvemSaidas = nuvem.saidas || [];
@@ -224,9 +224,8 @@
                 plot(dia);
                 return;
             }
-
             try {
-                const resp = await fetch(`${URL_DRIVE}?acao=ler&categoria=${categoria}&data=${encodeURIComponent(dia)}`);
+                const resp = await fetch(`${URL_DRIVE}?acao=ler&categoria=${categoria}&data=${encodeURIComponent(dia)}`, { redirect: "follow" });
                 const res = await resp.json();
                 if (res.dadosCSV) {
                     dCSV = res.dadosCSV;
@@ -239,7 +238,7 @@
                     $('btn-csv').innerText = textoAnterior;
                 }
             } catch (e) {
-                alert("❌ Erro de conexão ao baixar dados do dia.");
+                alert("❌ Erro de conexão ao baixar dados do dia: " + e.message);
                 $('btn-csv').innerText = textoAnterior;
             }
         };
@@ -253,6 +252,7 @@
             $('drop-entrada').value = ""; 
             carregarDia(e.target.value, 'cfs_banco_saida');
         };
+
         const plot = dt => {
             dCg = {}; let pg = 0, ag = 0, just = {};
             dCSV.forEach(f => {
@@ -319,15 +319,16 @@
                 banco[dt] = mp; localStorage.setItem(chaveBanco, JSON.stringify(banco));
                 dCSV = mp; $('btn-csv').innerText = '⏳ Salvando na nuvem...'; plot(dt);
                 
-                // ENVIA COMO TEXT/PLAIN PARA O GOOGLE APPS SCRIPT GRAVAR SEM BLOQUEIO CORS
                 let salvouNuvem = false;
                 try {
                     const respPost = await fetch(URL_DRIVE, {
                         method: "POST",
+                        redirect: "follow",
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
                         body: JSON.stringify({ 
                             acao: "salvar", 
                             data: dt, 
+                            categoria: ehSaida ? "CSV Entrada e Saida" : "CSV Entrada",
                             nomeArquivo: f.name, 
                             conteudo: t, 
                             dadosProcessados: mp 
@@ -335,12 +336,17 @@
                     });
                     const resJson = await respPost.json();
                     if (resJson.sucesso) {
-                        salvouNuvem = true;
+                        if (resJson.duplicado) {
+                            alert("⚠️ Este dia já existia na pasta do Google Drive e não foi sobrescrito.");
+                        } else {
+                            salvouNuvem = true;
+                        }
                     } else {
                         alert("⚠️ O painel carregou aqui, mas o Google Drive retornou erro: " + resJson.erro);
                     }
                 } catch (err) {
                     console.error("Erro ao enviar para o Drive:", err);
+                    alert("❌ Falha de comunicação com o Google Drive: " + err.message);
                 }
                 
                 $('btn-csv').innerText = '📥 Carga de CSV (' + mp.length + ')';
