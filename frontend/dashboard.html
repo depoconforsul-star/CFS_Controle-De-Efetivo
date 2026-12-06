@@ -18,8 +18,8 @@
         /* Container Principal */
         .main-container { padding: 24px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
         
-        /* Bloco Superior da Dashboard */
-        #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 20px; border-radius: 8px; display: flex; gap: 40px; align-items: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+        /* NOVO BLOCO SUPERIOR CENTRALIZADO E ALINHADO VERTICALMENTE */
+        #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
         
         /* Gráfico de Rosca Super Gigante (230px) */
         .pz-left { display: flex; flex-direction: column; gap: 14px; min-width: 260px; align-items: center; }
@@ -27,20 +27,20 @@
         #cfs-pzg { width: 230px; height: 230px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0,0,0,0.6); position: relative; }
         #cfs-pzc { width: 174px; height: 174px; background: #122544; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; }
         
-        /* Métricas Laterais */
-        #cfs-pzl { font-size: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 220px; justify-content: center; border-right: 1px solid rgba(255,255,255,0.1); padding-right: 20px; }
+        /* Métricas Totais */
+        #cfs-pzl { font-size: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 220px; justify-content: center; border-right: 1px solid rgba(255,255,255,0.15); padding-right: 10px; }
         
-        /* CORREÇÃO: Lista de Ausências Compacta em Duas Colunas Grelha */
-        #cfs-pzj { font-size: 12px; flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 4px; padding: 4px; align-content: center; }
+        /* LISTA DE AUSÊNCIAS AJUSTADA: Alinhada um embaixo do outro verticalmente */
+        #cfs-pzj { font-size: 13px; flex: 1; max-width: 550px; display: flex; flex-direction: column; gap: 6px; padding: 4px; }
         
         /* Barra de Busca */
         .search-box { width: 100%; background: #122544; border: 1px solid rgba(51,170,238,0.15); padding: 14px 20px; border-radius: 6px; color: #fff; font-size: 16px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
         .search-box:focus { outline: none; border-color: #3ae; box-shadow: 0 0 10px rgba(51,170,238,0.4); }
         
-        /* Velas Verticais Clássicas Lado a Lado Compactas */
+        /* Mantendo Velas Verticais Intactas */
         .grid-velas-verticais { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; margin-top: 10px; width: 100%; }
         
-        /* Bloco da Busca Unificado */
+        /* Mantendo Lista de Busca Intacta */
         .grid-busca-reta { display: flex; flex-direction: column; gap: 12px; width: 100%; }
     </style>
 </head>
@@ -61,9 +61,9 @@
         </div>
     </div>
 
-    <!-- PAINEL CENTRAL AMPLIFICAÇÃO -->
+    <!-- PAINEL CENTRAL -->
     <div class="main-container">
-        <!-- Gráfico e Distribuição Ampla com Pizza de 230px -->
+        <!-- Estrutura Ampla e Centralizada do Novo Bloco -->
         <div id="cfs-pz">
             <div class="pz-left">
                 <div id="cfs-pzt">EFETIVO</div>
@@ -78,7 +78,7 @@
         <!-- Filtro de Busca -->
         <input type="text" id="cfs-q" class="search-box" placeholder="🔎 Digite para buscar colaborador, cargo ou situação...">
 
-        <!-- Grid Inteligente que muda de Velas para Busca de ponta a ponta -->
+        <!-- Grid que alterna dinamicamente de Velas para Busca -->
         <div id="cfs-gc" class="grid-velas-verticais"></div>
     </div>
 
@@ -89,7 +89,7 @@
         let dCSV = null;
         let dCg = {};
 
-        // Linha esticada horizontalmente de ponta a ponta APENAS para os resultados da busca
+        // Linha esticada horizontalmente intacta para a pesquisa
         const rowH = n => `<div style="padding:14px 20px;background:#122544;border:1px solid rgba(51,170,238,0.15);border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:14px;width:100%;box-shadow:0 4px 10px rgba(0,0,0,0.25);"><div><b style="color:#fff;font-size:15px;display:inline-block;margin-right:15px;">${n.nm}</b><span style="color:#3ae;font-weight:600;font-size:12px;background:rgba(51,170,238,0.1);padding:3px 8px;border-radius:4px;">${n.or}</span></div><span style="background:${n.pr?'#143a24':'#4a1515'};color:${n.pr?'#0f8':'#f66'};padding:5px 12px;border-radius:4px;font-size:12px;font-weight:bold;white-space:nowrap;letter-spacing:0.5px;">${n.st}</span></div>`;
         
         const abrir = (t, l) => {
@@ -165,18 +165,18 @@
             $('cfs-pzl').innerHTML = `<div style="display:flex;justify-content:space-between;width:210px;margin-bottom:6px;font-size:14px;"><span>Presentes:</span><b style="color:#0f8">${pg} (${pp}%)</b></div><div style="display:flex;justify-content:space-between;width:210px;margin-bottom:6px;font-size:14px;"><span>Ausentes:</span><b style="color:#f66">${ag} (${100-pp}%)</b></div><div style="display:flex;justify-content:space-between;width:210px;border-top:1px solid rgba(255,255,255,0.15);margin-top:8px;padding-top:8px;font-weight:bold;font-size:15px;"><span>Total Geral:</span><b style="color:#3ae">${tot}</b></div>`;
             
             const pzj = $('cfs-pzj');
-            pzj.innerHTML = ag ? `<div style="grid-column: 1 / -1; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 4px; margin-bottom: 4px; color: #3ae; font-weight: bold; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; display: flex; justify-content: space-between;"><span>MOTIVOS DA AUSÊNCIA (${ag})</span><span style="color:#fbbf24">PESO DO GRUPO (100%)</span></div>` : '';
+            pzj.innerHTML = ag ? `<div style="border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:6px;margin-bottom:6px;color:#3ae;font-weight:bold;text-transform:uppercase;font-size:11px;letter-spacing:0.5px;display:flex;justify-content:space-between;"><span>MOTIVOS DA AUSÊNCIA (${ag})</span></div>` : '';
             
             Object.entries(just).sort((a, b) => b[1].length - a[1].length).forEach(([k, arr]) => {
                 const pesoDoGrupoAusentes = ag ? Math.round(arr.length / ag * 100) : 0;
                 const pesoEfetivoGeral = tot ? (arr.length / tot * 100).toFixed(1) : 0;
                 
                 const r = document.createElement('div');
-                r.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:rgba(255,255,255,0.03);border-radius:4px;cursor:pointer;transition:background 0.2s;height:32px;';
+                r.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(255,255,255,0.03);border-radius:4px;margin-bottom:2px;cursor:pointer;transition:background 0.2s;height:30px;';
                 r.onmouseenter = () => r.style.background = 'rgba(255,255,255,0.08)';
                 r.onmouseleave = () => r.style.background = 'rgba(255,255,255,0.03)';
                 r.onclick = () => abrir(k, arr);
-                r.innerHTML = `<span style="font-weight:500;font-size:12px;">• ${k} <small style="color:#aaa;font-size:9px;margin-left:4px;">(${pesoEfetivoGeral}%)</small></span><b style="color:#fbbf24;font-size:12px;">${arr.length} colab. (${pesoDoGrupoAusentes}%)</b>`;
+                r.innerHTML = `<span style="font-weight:500;font-size:12px;">• ${k} <small style="color:#aaa;font-size:10px;margin-left:4px;">(${pesoEfetivoGeral}% do Geral)</small></span><b style="color:#fbbf24;font-size:12px;">${arr.length} colab. (${pesoDoGrupoAusentes}%)</b>`;
                 pzj.appendChild(r);
             });
             $('cfs-q').value = ''; velas();
