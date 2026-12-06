@@ -18,29 +18,35 @@
         /* Container Principal */
         .main-container { padding: 24px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
         
-        /* Bloco Superior Amplo e Centralizado */
-        #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+        /* BLOCO SUPERIOR REESTRUTURADO */
+        #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
         
-        /* Gráfico de Rosca Super Gigante (230px) */
-        .pz-left { display: flex; flex-direction: column; gap: 14px; min-width: 260px; align-items: center; }
-        #cfs-pzt { font-size: 15px; font-weight: 800; color: #3ae; letter-spacing: 0.5px; text-transform: uppercase; text-align: center; }
+        /* Coluna da Esquerda: Seletores + Pizza */
+        .pz-left-block { display: flex; flex-direction: column; gap: 20px; min-width: 320px; align-items: center; }
+        
+        /* Layout dos Drops Lado a Lado */
+        .drops-container { display: flex; gap: 15px; width: 100%; justify-content: space-between; }
+        .drop-group { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .drop-group label { font-size: 11px; font-weight: 700; color: #3ae; letter-spacing: 0.5px; text-transform: uppercase; }
+        .cfs-select { background: #1b2a47; border: 1px solid rgba(51,170,238,0.3); border-radius: 5px; color: #fff; padding: 8px 10px; font-size: 12px; outline: none; cursor: pointer; width: 100%; }
+        .cfs-select:focus { border-color: #3ae; }
+        
+        /* Gráfico de Rosca Centralizado Embaixo dos Drops */
         #cfs-pzg { width: 230px; height: 230px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0,0,0,0.6); position: relative; }
         #cfs-pzc { width: 174px; height: 174px; background: #122544; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; }
         
-        /* Métrica de Textos do Meio */
-        #cfs-pzl { font-size: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 220px; justify-content: center; border-right: 1px solid rgba(255,255,255,0.15); padding-right: 10px; }
+        /* Métricas Totais do Meio */
+        #cfs-pzl { font-size: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 220px; height: 290px; justify-content: center; border-right: 1px solid rgba(255,255,255,0.15); padding-right: 15px; }
         
-        /* Lista de Ausências Alinhada Verticalmente e Compacta */
+        /* Lista de Ausências Empilhada e Compacta na Direita */
         #cfs-pzj { font-size: 13px; flex: 1; max-width: 550px; display: flex; flex-direction: column; gap: 6px; padding: 4px; }
         
         /* Barra de Pesquisa */
         .search-box { width: 100%; background: #122544; border: 1px solid rgba(51,170,238,0.15); padding: 14px 20px; border-radius: 6px; color: #fff; font-size: 16px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
         .search-box:focus { outline: none; border-color: #3ae; box-shadow: 0 0 10px rgba(51,170,238,0.4); }
         
-        /* Grid das Velas Verticais Lado a Lado */
+        /* Velas Verticais Mantidas Clássicas */
         .grid-velas-verticais { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; margin-top: 10px; width: 100%; }
-        
-        /* Lista de Resultados de Busca Esticada de Ponta a Ponta */
         .grid-busca-reta { display: flex; flex-direction: column; gap: 12px; width: 100%; }
     </style>
 </head>
@@ -63,10 +69,24 @@
 
     <!-- PAINEL CENTRAL -->
     <div class="main-container">
-        <!-- Bloco Superior Centralizado -->
+        <!-- Bloco Superior Reestruturado com os Drops Dinâmicos -->
         <div id="cfs-pz">
-            <div class="pz-left">
-                <div id="cfs-pzt">EFETIVO</div>
+            <div class="pz-left-block">
+                <div class="drops-container">
+                    <div class="drop-group">
+                        <label>CSV Entrada</label>
+                        <select id="drop-entrada" class="cfs-select">
+                            <option value="">Selecione o Dia...</option>
+                        </select>
+                    </div>
+                    <div class="drop-group">
+                        <label>CSV Entrada e Saída</label>
+                        <select id="drop-saida" class="cfs-select">
+                            <option value="">Selecione o Dia...</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Gráfico União Gigante Centralizado Abaixo -->
                 <div id="cfs-pzg">
                     <div id="cfs-pzc"></div>
                 </div>
@@ -89,7 +109,7 @@
         let dCSV = null;
         let dCg = {};
 
-        // Linha esticada horizontalmente para a pesquisa
+        // Linha esticada horizontalmente mantida para a pesquisa rápida
         const rowH = n => `<div style="padding:14px 20px;background:#122544;border:1px solid rgba(51,170,238,0.15);border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:14px;width:100%;box-shadow:0 4px 10px rgba(0,0,0,0.25);"><div><b style="color:#fff;font-size:15px;display:inline-block;margin-right:15px;">${n.nm}</b><span style="color:#3ae;font-weight:600;font-size:12px;background:rgba(51,170,238,0.1);padding:3px 8px;border-radius:4px;">${n.or}</span></div><span style="background:${n.pr?'#143a24':'#4a1515'};color:${n.pr?'#0f8':'#f66'};padding:5px 12px;border-radius:4px;font-size:12px;font-weight:bold;white-space:nowrap;letter-spacing:0.5px;">${n.st}</span></div>`;
         
         const abrir = (t, l) => {
@@ -147,14 +167,40 @@
             const res = dCSV.filter(f => norm(f.on).includes(q) || norm(f.oc).includes(q) || norm(f.st).includes(q)).map(f => ({ nm: f.on, or: f.oc + ' • ' + f.u, st: f.st, pr: f.pr }));
             cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:20px;font-size:14px;text-align:center;width:100%;">❌ Nenhum colaborador encontrado com este termo.</div>';
         };
+        // ======= INTELIGÊNCIA DE ARMAZENAMENTO SEPARADO E ZERAGEM MÚTUA =======
+        const atualizarDrops = () => {
+            const entradas = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
+            const saidas = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
+            
+            $('drop-entrada').innerHTML = '<option value="">Selecione o Dia...</option>' + 
+                Object.keys(entradas).sort().map(d => `<option value="${d}">${d}</option>`).join('');
+                
+            $('drop-saida').innerHTML = '<option value="">Selecione o Dia...</option>' + 
+                Object.keys(saidas).sort().map(d => `<option value="${d}">${d}</option>`).join('');
+        };
+
+        // REGRA DE ZERAGEM MÚTUA 1: Se escolher Entrada, limpa a Saída
+        $('drop-entrada').onchange = e => {
+            const dia = e.target.value; if (!dia) return;
+            $('drop-saida').value = ""; 
+            const banco = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
+            dCSV = banco[dia]; $('btn-csv').innerText = dCSV.length + ' Colaboradores'; plot(dia);
+        };
+
+        // REGRA DE ZERAGEM MÚTUA 2: Se escolher Saída, limpa a Entrada
+        $('drop-saida').onchange = e => {
+            const dia = e.target.value; if (!dia) return;
+            $('drop-entrada').value = ""; 
+            const banco = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
+            dCSV = banco[dia]; $('btn-csv').innerText = dCSV.length + ' Colaboradores'; plot(dia);
+        };
+
         const plot = dt => {
             dCg = {}; let pg = 0, ag = 0, just = {};
             dCSV.forEach(f => {
                 if (!dCg[f.u]) dCg[f.u] = { t: 0, p: 0, col: [] };
-                dCg[f.u].t++;
-                const item = { nm: f.on, st: f.st, or: f.oc, pr: f.pr };
-                if (f.pr) { dCg[f.u].p++; pg++; } 
-                else { ag++; (just[f.st] = just[f.st] || []).push(item); }
+                dCg[f.u].t++; const item = { nm: f.on, st: f.st, or: f.oc, pr: f.pr };
+                if (f.pr) { dCg[f.u].p++; pg++; } else { ag++; (just[f.st] = just[f.st] || []).push(item); }
                 dCg[f.u].col.push(item);
             });
             const tot = pg + ag, pp = tot ? Math.round(pg / tot * 100) : 0;
@@ -166,17 +212,13 @@
             
             const pzj = $('cfs-pzj');
             pzj.innerHTML = ag ? `<div style="border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:6px;margin-bottom:6px;color:#3ae;font-weight:bold;text-transform:uppercase;font-size:11px;letter-spacing:0.5px;display:flex;justify-content:space-between;"><span>MOTIVOS DA AUSÊNCIA (${ag})</span></div>` : '';
-            
             Object.entries(just).sort((a, b) => b[1].length - a[1].length).forEach(([k, arr]) => {
                 const pesoDoGrupoAusentes = ag ? Math.round(arr.length / ag * 100) : 0;
                 const pesoEfetivoGeral = tot ? (arr.length / tot * 100).toFixed(1) : 0;
-                
                 const r = document.createElement('div');
                 r.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(255,255,255,0.03);border-radius:4px;margin-bottom:2px;cursor:pointer;transition:background 0.2s;height:30px;';
-                r.onmouseenter = () => r.style.background = 'rgba(255,255,255,0.08)';
-                r.onmouseleave = () => r.style.background = 'rgba(255,255,255,0.03)';
                 r.onclick = () => abrir(k, arr);
-                r.innerHTML = `<span style="font-weight:500;font-size:12px;">• ${k} <small style="color:#aaa;font-size:10px;margin-left:4px;">(${pesoEfetivoGeral}% do Geral)</small></span><b style="color:#fbbf24;font-size:12px;">${arr.length} colab. (${pesoDoGrupoAusentes}%)</b>`;
+                r.innerHTML = `<span style="font-weight:500;font-size:12px;">• ${k} <small style="color:#aaa;font-size:10px;margin-left:4px;">(${pesoEfetivoGeral}%)</small></span><b style="color:#fbbf24;font-size:12px;">${arr.length} colab. (${pesoDoGrupoAusentes}%)</b>`;
                 pzj.appendChild(r);
             });
             $('cfs-q').value = ''; velas();
@@ -191,27 +233,15 @@
                 if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(b);
                 
                 const ls = t.split(/\r?\n/).filter(l => l.trim()), sep = ls[0].includes(';') ? ';' : ',';
-                let dt = '';
-                
-                ls.slice(1).forEach(l => {
-                    const c = l.replace(/"/g, '').split(sep);
-                    if (!dt && c[3]) dt = c[3].trim();
-                });
-                
-                if (!dt) {
-                    alert("❌ Erro: Data do relatório não encontrada no arquivo!");
-                    return;
-                }
+                let dt = ''; ls.slice(1).forEach(l => { const c = l.replace(/"/g, '').split(sep); if (!dt && c[3]) dt = c[3].trim(); });
+                if (!dt) { alert("❌ Erro: Data do relatório não encontrada!"); return; }
 
-                let historicoCargas = JSON.parse(localStorage.getItem('cfs_datas_carregadas') || '[]');
+                const nomeMinusculo = f.name.toLowerCase();
+                const ehSaida = nomeMinusculo.includes("saida") || nomeMinusculo.includes("saída");
+                const chaveBanco = ehSaida ? 'cfs_banco_saida' : 'cfs_banco_entrada';
 
-                if (historicoCargas.includes(dt)) {
-                    alert(`❌ Erro: O CSV do dia ${dt} já foi importado!\nCarga bloqueada para evitar duplicidade.`);
-                    return;
-                }
-                
-                historicoCargas.push(dt);
-                localStorage.setItem('cfs_datas_carregadas', JSON.stringify(historicoCargas));
+                let banco = JSON.parse(localStorage.getItem(chaveBanco) || '{}');
+                if (banco[dt]) { alert(`❌ Erro: O CSV do dia ${dt} para esta categoria já foi importado!\nCarga bloqueada para evitar duplicidade.`); return; }
 
                 const mp = [];
                 ls.slice(1).forEach(l => {
@@ -223,10 +253,14 @@
                     }
                 });
                 
-                dCSV = mp; 
-                $('btn-csv').innerText = mp.length + ' Colaboradores'; 
-                plot(dt);
-                alert(`✔️ Carga do dia ${dt} realizada com sucesso!`);
+                banco[dt] = mp; localStorage.setItem(chaveBanco, JSON.stringify(banco));
+                dCSV = mp; $('btn-csv').innerText = mp.length + ' Colaboradores'; plot(dt);
+                atualizarDrops();
+                
+                if(ehSaida) { $('drop-saida').value = dt; $('drop-entrada').value = ""; } 
+                else { $('drop-entrada').value = dt; $('drop-saida').value = ""; }
+                
+                alert(`✔️ Carga realizada e armazenada em "${ehSaida ? 'Entrada e Saída' : 'Entrada'}" para o dia ${dt}!`);
             };
             i.click();
         };
@@ -238,10 +272,11 @@
             if (senhaDigitada === senhaMestreDefinida) {
                 alert("🔓 Acesso concedido! Abrindo gerenciamento de Dados Mestre...");
                 window.location.href = "dados_mestre.html"; 
-            } else {
-                alert("❌ Senha de administrador incorreta! Acesso negado.");
-            }
+            } else { alert("❌ Senha de administrador incorreta! Acesso negado."); }
         }
+        
+        // Inicializa preenchendo os seletores com o histórico ao carregar a página
+        atualizarDrops();
     </script>
 </body>
 </html>
