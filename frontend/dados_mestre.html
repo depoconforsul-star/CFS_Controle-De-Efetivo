@@ -23,6 +23,15 @@
         .section-panel.active { display: block; }
         .section-panel h3 { color: #3ae; font-size: 16px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; text-transform: uppercase; }
         
+        /* Formulário de Cadastro Compacto */
+        .cfs-form { display: flex; gap: 12px; margin-bottom: 20px; background: #0c1930; padding: 15px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05); max-width: 650px; align-items: flex-end; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .form-group label { font-size: 11px; font-weight: 700; color: #3ae; text-transform: uppercase; }
+        .cfs-input, .cfs-select { background: #1b2a47; border: 1px solid rgba(51,170,238,0.3); border-radius: 5px; color: #fff; padding: 8px 12px; font-size: 13px; outline: none; width: 100%; }
+        .cfs-input:focus, .cfs-select:focus { border-color: #3ae; }
+        .btn-add { background: #00A859; border: none; color: #fff; padding: 9px 16px; border-radius: 5px; font-size: 13px; font-weight: bold; cursor: pointer; transition: background 0.2s; height: 37px; }
+        .btn-add:hover { background: #008744; }
+        
         /* Estilização das Tabelas de Histórico */
         .history-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 15px; }
         .table-container { background: #0c1930; border-radius: 6px; padding: 15px; border: 1px solid rgba(255,255,255,0.05); }
@@ -40,8 +49,8 @@
         <div class="sidebar-top">
             <h2>⚙️ DADOS MESTRE</h2>
             <div class="menu-nav">
-                <button onclick="mudarAba('cadastro')" id="btn-cadastro" class="menu-btn">📧 E-mails de Cadastro</button>
-                <button onclick="mudarAba('historico')" id="btn-historico" class="menu-btn active">📊 Histórico de Armazenamento</button>
+                <button onclick="mudarAba('cadastro')" id="btn-cadastro" class="menu-btn active">📧 E-mails de Cadastro</button>
+                <button onclick="mudarAba('historico')" id="btn-historico" class="menu-btn">📊 Histórico de Armazenamento</button>
                 <button onclick="mudarAba('cruzamento')" id="btn-cruzamento" class="menu-btn">🔄 Cruzamento de Outros CSVs</button>
             </div>
         </div>
@@ -50,25 +59,50 @@
 
     <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
     <div class="content-area">
-        <!-- ABA 1: CADASTRO -->
-        <div id="painel-cadastro" class="section-panel">
+        <!-- ABA 1: CADASTRO COM FORMULÁRIO DE SINAL VERDE -->
+        <div id="painel-cadastro" class="section-panel active">
             <h3>📧 E-mails de Cadastro</h3>
-            <p style="font-size:13px; color:#aaa; margin-bottom:15px;">Gerenciamento de acessos autorizados ao painel operacional.</p>
-            <div class="table-container" style="max-width:500px;">
+            <p style="font-size:13px; color:#aaa; margin-bottom:15px;">Cadastre e gerencie as contas que possuem autorização de acesso ao sistema.</p>
+            
+            <!-- Novo Formulário Operacional de Inclusão -->
+            <div class="cfs-form">
+                <div class="form-group">
+                    <label>E-mail Corporativo</label>
+                    <input type="email" id="novo-email" class="cfs-input" placeholder="exemplo@forcasul.com">
+                </div>
+                <div class="form-group" style="max-width: 180px;">
+                    <label>Perfil de Acesso</label>
+                    <select id="novo-perfil" class="cfs-select">
+                        <option value="Fiscal">Fiscal</option>
+                        <option value="Gestor">Gestor</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+                <button onclick="cadastrarAcesso()" class="btn-add">➕ Cadastrar</button>
+            </div>
+
+            <div class="table-container" style="max-width: 650px;">
                 <table class="cfs-table">
-                    <thead><tr><th>Usuário Administrador</th><th>Perfil</th></tr></thead>
-                    <tbody><tr><td>admin@forcasul.com</td><td><span style="color:#0f8;font-weight:bold;">Master</span></td></tr></tbody>
+                    <thead>
+                        <tr>
+                            <th>Usuário Autorizado</th>
+                            <th>Perfil</th>
+                            <th style="text-align:right;">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-usuarios">
+                        <!-- Gerado de forma automatizada via Script -->
+                    </tbody>
                 </table>
             </div>
         </div>
 
-        <!-- ABA 2: HISTÓRICO DE ARMAZENAMENTO (Cargas Conectadas com a Dash) -->
-        <div id="painel-historico" class="section-panel active">
+        <!-- ABA 2: HISTÓRICO DE ARMAZENAMENTO -->
+        <div id="painel-historico" class="section-panel">
             <h3>📊 Histórico de Armazenamento</h3>
             <p style="font-size:13px; color:#aaa; margin-bottom:20px;">Todas as cargas realizadas com sucesso na Dashboard ficam registradas aqui de forma isolada.</p>
             
             <div class="history-grid">
-                <!-- Caixa Base de Entrada -->
                 <div class="table-container">
                     <h4>Bases de CSV Entrada (Dia Atual)</h4>
                     <table class="cfs-table">
@@ -77,7 +111,6 @@
                     </table>
                 </div>
 
-                <!-- Caixa Base de Fechamento -->
                 <div class="table-container">
                     <h4>Bases de CSV Entrada e Saída (Dia Passado)</h4>
                     <table class="cfs-table">
@@ -92,7 +125,7 @@
         <div id="painel-cruzamento" class="section-panel">
             <h3>🔄 Cruzamento de Outros CSVs</h3>
             <p style="font-size:13px; color:#aaa; margin-bottom:15px;">Selecione uma base de dados histórica para cruzar com o dia atual.</p>
-            <div style="background:#0c1930; padding:20px; border-radius:6px; border:1px solid rgba(255,255,255,0.05); max-width:60px; min-width:100%; display:flex; gap:15px;">
+            <div style="background:#0c1930; padding:20px; border-radius:6px; border:1px solid rgba(255,255,255,0.05); display:flex; gap:15px;">
                 <select class="cfs-select" style="max-width:400px;"><option>-- Selecione uma Base Consolidada --</option></select>
                 <button class="menu-btn" style="background:#1b2a47; border:1px solid #3ae; color:#fff; padding:8px 16px; border-radius:5px; height:36px; white-space:nowrap;">📊 Cruzar Dados</button>
             </div>
@@ -101,7 +134,72 @@
     <script>
         const $ = id => document.getElementById(id);
 
-        // Renderiza o histórico de cargas gravados na Dashboard de forma dinâmica
+        // Inicializa o banco de usuários com o master padrão caso esteja vazio
+        const obterUsuarios = () => {
+            let usuarios = JSON.parse(localStorage.getItem('cfs_banco_usuarios'));
+            if (!usuarios || Object.keys(usuarios).length === 0) {
+                usuarios = { "admin@forcasul.com": "Master" };
+                localStorage.setItem('cfs_banco_usuarios', JSON.stringify(usuarios));
+            }
+            return usuarios;
+        };
+
+        // Renderiza a lista de e-mails autorizados na tela
+        const renderizarUsuarios = () => {
+            const usuarios = obterUsuarios();
+            const tabela = $('tabela-usuarios');
+            
+            tabela.innerHTML = Object.entries(usuarios).map(([email, perfil]) => {
+                const ehMaster = email === "admin@forcasul.com";
+                return `
+                    <tr>
+                        <td><b>${email}</b></td>
+                        <td><span style="color:${ehMaster ? '#0f8' : '#3ae'}; font-weight:bold;">${perfil}</span></td>
+                        <td style="text-align:right;">
+                            ${ehMaster ? '<small style="color:#aaa;">Bloqueado</small>' : `<button class="btn-del" onclick="removerUsuario('${email}')">❌ Excluir</button>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        // Função operacional para cadastrar um novo e-mail
+        window.cadastrarAcesso = () => {
+            const email = $('novo-email').value.trim().toLowerCase();
+            const perfil = $('novo-perfil').value;
+
+            if (!email || !email.includes('@')) {
+                alert("❌ Erro: Digite um e-mail corporativo válido!");
+                return;
+            }
+
+            let usuarios = obterUsuarios();
+
+            if (usuarios[email]) {
+                alert("❌ Erro: Este usuário já está cadastrado!");
+                return;
+            }
+
+            usuarios[email] = perfil;
+            localStorage.setItem('cfs_banco_usuarios', JSON.stringify(usuarios));
+            
+            $('novo-email').value = "";
+            renderizarUsuarios();
+            alert(`✔️ Usuário ${email} cadastrado como ${perfil} com sucesso!`);
+        };
+
+        // Função para deletar um acesso específico
+        window.removerUsuario = (email) => {
+            if (confirm(`⚠️ Deseja revogar o acesso do usuário ${email}?`)) {
+                let usuarios = obterUsuarios();
+                delete usuarios[email];
+                localStorage.setItem('cfs_banco_usuarios', JSON.stringify(usuarios));
+                renderizarUsuarios();
+                alert("✔️ Acesso revogado com sucesso!");
+            }
+        };
+
+        // Renderiza o histórico de cargas vindos da Dashboard
         const renderizarHistorico = () => {
             const entradas = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
             const saidas = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
@@ -109,7 +207,6 @@
             const listaEntrada = $('lista-entrada');
             const listaSaida = $('lista-saida');
 
-            // Renderiza a tabela de Entrada Puro
             const chavesEntrada = Object.keys(entradas).sort();
             if (chavesEntrada.length > 0) {
                 listaEntrada.innerHTML = chavesEntrada.map(data => `
@@ -122,7 +219,6 @@
                 listaEntrada.innerHTML = '<tr><td colspan="2" style="color:#aaa;text-align:center;padding:15px;">Nenhuma carga registrada.</td></tr>';
             }
 
-            // Renderiza a tabela de Entrada e Saída
             const chavesSaida = Object.keys(saidas).sort();
             if (chavesSaida.length > 0) {
                 listaSaida.innerHTML = chavesSaida.map(data => `
@@ -136,37 +232,32 @@
             }
         };
 
-        // Permite remover uma carga específica para destravar e aceitar reenvio se necessário
         window.removerCarga = (chaveBanco, data) => {
-            if (confirm(`⚠️ Tem certeza de que deseja remover a carga do dia ${data}?\nIsso apagará o histórico desta data e permitirá uma nova importação.`)) {
+            if (confirm(`⚠️ Deseja remover a carga do dia ${data}?`)) {
                 let banco = JSON.parse(localStorage.getItem(chaveBanco) || '{}');
                 delete banco[data];
                 localStorage.setItem(chaveBanco, JSON.stringify(banco));
                 
-                // Remove a data também da lista de bloqueio de duplicidade
                 let historicoCargas = JSON.parse(localStorage.getItem('cfs_datas_carregadas') || '[]');
                 historicoCargas = historicoCargas.filter(d => d !== data);
                 localStorage.setItem('cfs_datas_carregadas', JSON.stringify(historicoCargas));
 
                 renderizarHistorico();
-                alert(`✔️ Carga do dia ${data} removida com sucesso!`);
+                alert(`✔️ Carga do dia ${data} removida.`);
             }
         };
 
-        // Gerenciador de navegação entre abas laterais
         window.mudarAba = (aba) => {
             document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
-
+            document.querySelectorAll('.menu-nav').forEach(b => b.classList.remove('active'));
             $(`painel-${aba}`).classList.add('active');
             $(`btn-${aba}`).classList.add('active');
         };
 
-        window.sair = () => {
-            window.location.href = "dashboard.html";
-        };
+        window.sair = () => { window.location.href = "dashboard.html"; };
 
-        // Executa a leitura inicial assim que a tela abre
+        // Executa as listagens iniciais ao abrir o painel
+        renderizarUsuarios();
         renderizarHistorico();
     </script>
 </body>
