@@ -18,10 +18,10 @@
         /* Container Principal */
         .main-container { padding: 24px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
         
-        /* BLOCO SUPERIOR RESPONSIVO CORRIGIDO */
+        /* BLOCO SUPERIOR PRINCIPAL */
         #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
         
-        /* Coluna da Esquerda: Seletores + Título Técnico + Pizza */
+        /* Coluna da Esquerda: Seletores + Pizza */
         .pz-left-block { display: flex; flex-direction: column; gap: 16px; min-width: 320px; align-items: center; }
         
         /* Layout dos Drops Lado a Lado */
@@ -51,15 +51,16 @@
         .grid-velas-verticais { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; margin-top: 10px; width: 100%; }
         .grid-busca-reta { display: flex; flex-direction: column; gap: 12px; width: 100%; }
 
-        /* ADAPTAÇÃO AUTOMÁTICA COORDENADA PARA CELULARES */
+        /* AJUSTE FLUIDO OPERACIONAL PARA SMARTPHONES - SEM ESMAGAMENTO */
         @media (max-width: 768px) {
-            .cfs-header { padding: 10px 16px; flex-direction: column; gap: 10px; text-align: center; }
+            .cfs-header { padding: 12px; flex-direction: column; gap: 12px; text-align: center; }
             .cfs-header-buttons { width: 100%; justify-content: center; }
-            #cfs-pz { flex-direction: column; gap: 24px; align-items: center; padding: 16px; }
+            #cfs-pz { flex-direction: column; gap: 20px; align-items: center; padding: 16px; width: 100%; }
             .pz-left-block { width: 100%; min-width: 100%; }
-            #cfs-pzl { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.15); padding-right: 0; padding-bottom: 16px; width: 100%; height: auto; align-items: center; }
-            #cfs-pzl > div { width: 100% !important; max-width: 280px; }
-            #cfs-pzj { width: 100%; max-width: 100%; }
+            #cfs-pzg { width: 200px; height: 200px; } /* Ajuste sutil para caber em telas de celulares */
+            #cfs-pzc { width: 150px; height: 150px; }
+            #cfs-pzl { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.15); padding-right: 0; padding-bottom: 16px; width: 100%; height: auto; min-height: auto; }
+            #cfs-pzj { width: 100%; max-width: 100%; height: auto; }
             .grid-velas-verticais { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
         }
     </style>
@@ -239,6 +240,7 @@
             });
             $('cfs-q').value = ''; velas();
         };
+
         $('btn-csv').onclick = () => {
             const i = document.createElement('input'); i.type = 'file'; i.accept = '.csv';
             i.onchange = async e => {
@@ -275,7 +277,8 @@
                 if(ehSaida) { $('drop-saida').value = dt; $('drop-entrada').value = ""; } 
                 else { $('drop-entrada').value = dt; $('drop-saida').value = ""; }
 
-                const URL_DRIVE = "https://google.com";
+                // O SEU LINK OFICIAL DO GOOGLE DRIVE EM SEGUNDO PLANO
+                const URL_DRIVE = "https://script.google.com/macros/s/AKfycby0VVuxwr4kN0EQWK1-KV6qY6J7lJI-RWThjVZ-xsZfYEq-1-jf3VdU9fHVmxup9YVW/exec";
                 fetch(URL_DRIVE, {
                     method: "POST",
                     mode: "no-cors",
