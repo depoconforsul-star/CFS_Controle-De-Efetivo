@@ -5,134 +5,169 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dados Mestre - Sistema CFS</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
-        body { background-color: #071121; color: #ffffff; display: flex; height: 100vh; overflow: hidden; }
-        .sidebar { width: 260px; background-color: #0c1930; border-right: 2px solid #3ae; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 0; }
-        .sidebar-brand { padding: 0 20px 20px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: #3ae; font-weight: 800; font-size: 16px; letter-spacing: 0.5px; }
-        .sidebar-menu { list-style: none; margin-top: 20px; flex: 1; }
-        .sidebar-item { padding: 14px 20px; color: #ddd; cursor: pointer; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 10px; transition: background 0.2s, color 0.2s; }
-        .sidebar-item:hover, .sidebar-item.active { background: #1b3a6b; color: #fff; border-left: 4px solid #3ae; }
-        .sidebar-footer { padding: 15px 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; background-color: #071121; }
-        .section-title { color: #3ae; font-size: 20px; font-weight: 800; margin-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px; }
-        .card { background: #122544; border: 1px solid rgba(51, 170, 238, 0.2); border-radius: 8px; padding: 20px; box-shadow: 0 6px 16px rgba(0,0,0,0.3); margin-bottom: 25px; }
-        .tab-panel { display: none; }
-        .tab-panel.active { display: block; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background-color: #071121; color: #ffffff; min-height: 100vh; display: flex; }
+        
+        /* Menu Lateral Esquerdo */
+        .sidebar { width: 260px; background: #0c1930; border-right: 2px solid #3ae; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; box-shadow: 4px 0 15px rgba(0,0,0,0.5); }
+        .sidebar-top h2 { color: #3ae; font-size: 16px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 25px; display: flex; align-items: center; gap: 8px; }
+        .menu-nav { display: flex; flex-direction: column; gap: 8px; }
+        .menu-btn { background: none; border: none; color: #aaa; text-align: left; padding: 12px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; transition: all 0.2s; }
+        .menu-btn:hover, .menu-btn.active { background: #122544; color: #fff; border-left: 4px solid #3ae; padding-left: 12px; }
+        .btn-logout { background: #4a1515; border: 1px solid #f66; color: #fff; padding: 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; width: 100%; transition: background 0.2s; }
+        .btn-logout:hover { background: #661c1c; }
+        
+        /* Painel de Conteúdo da Direita */
+        .content-area { flex: 1; padding: 30px; overflow-y: auto; }
+        .section-panel { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+        .section-panel.active { display: block; }
+        .section-panel h3 { color: #3ae; font-size: 16px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; text-transform: uppercase; }
+        
+        /* Estilização das Tabelas de Histórico */
+        .history-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 15px; }
+        .table-container { background: #0c1930; border-radius: 6px; padding: 15px; border: 1px solid rgba(255,255,255,0.05); }
+        .table-container h4 { font-size: 12px; color: #aaa; margin-bottom: 10px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 700; }
+        .cfs-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+        .cfs-table th { background: rgba(51,170,238,0.1); color: #3ae; padding: 8px 12px; font-weight: bold; font-size: 11px; text-transform: uppercase; }
+        .cfs-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #ddd; }
+        .btn-del { background: none; border: none; color: #f66; cursor: pointer; font-weight: bold; font-size: 11px; padding: 2px 6px; border-radius: 4px; transition: background 0.2s; }
+        .btn-del:hover { background: rgba(231,76,60,0.15); }
     </style>
 </head>
 <body>
-
-    <!-- MENU LATERAL -->
+    <!-- MENU LATERAL NAV -->
     <div class="sidebar">
-        <div>
-            <div class="sidebar-brand">⚙️ DADOS MESTRE</div>
-            <ul class="sidebar-menu">
-                <li class="sidebar-item active" onclick="mudarAba(event, 'aba-emails')">✉️ E-mails de Cadastro</li>
-                <li class="sidebar-item" onclick="mudarAba(event, 'aba-historico')">🗂️ Histórico de Armazenamento</li>
-                <li class="sidebar-item" onclick="mudarAba(event, 'aba-banco')">🗄️ Cruzamento de Outros CSVs</li>
-            </ul>
+        <div class="sidebar-top">
+            <h2>⚙️ DADOS MESTRE</h2>
+            <div class="menu-nav">
+                <button onclick="mudarAba('cadastro')" id="btn-cadastro" class="menu-btn">📧 E-mails de Cadastro</button>
+                <button onclick="mudarAba('historico')" id="btn-historico" class="menu-btn active">📊 Histórico de Armazenamento</button>
+                <button onclick="mudarAba('cruzamento')" id="btn-cruzamento" class="menu-btn">🔄 Cruzamento de Outros CSVs</button>
+            </div>
         </div>
-        <div class="sidebar-footer">
-            <button onclick="voltarDashboard()" style="width: 100%; background: #4a1515; border: 1px solid #f66; color: #f66; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px;">
-                🚪 Sair dos Dados Mestre
-            </button>
-        </div>
+        <button onclick="sair()" class="btn-logout">🚪 Sair dos Dados Mestre</button>
     </div>
 
-    <!-- CONTEÚDO PRINCIPAL -->
-    <div class="main-content">
-        <!-- ABA 1: E-MAILS DE CADASTRO -->
-        <div id="aba-emails" class="tab-panel active">
-            <div class="section-title">✉️ Gerenciamento de Acessos (Novos Cadastros)</div>
-            <div class="card">
-                <p style="color: #aaa; font-size: 13px; margin-bottom: 15px;">Abaixo estão as solicitações de usuários que aguardam liberação para acessar o sistema.</p>
-                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
-                    <thead>
-                        <tr style="border-bottom: 2px solid #3ae; color: #3ae;">
-                            <th style="padding: 10px;">E-mail do Usuário</th>
-                            <th style="padding: 10px;">Data da Solicitação</th>
-                            <th style="padding: 10px; text-align: center;">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.02);">
-                            <td style="padding: 12px 10px;">gestor.analise@forcasul.com</td>
-                            <td style="padding: 12px 10px;">05/12/2026</td>
-                            <td style="padding: 12px 10px; display: flex; justify-content: center; gap: 10px;">
-                                <button onclick="decidirAcesso('gestor.analise@forcasul.com', 'aprovar')" style="background: #143a24; color: #0f8; border: 1px solid #0f8; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">APROVAR</button>
-                                <button onclick="decidirAcesso('gestor.analise@forcasul.com', 'negar')" style="background: #4a1515; color: #f66; border: 1px solid #f66; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">NEGAR</button>
-                            </td>
-                        </tr>
-                    </tbody>
+    <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
+    <div class="content-area">
+        <!-- ABA 1: CADASTRO -->
+        <div id="painel-cadastro" class="section-panel">
+            <h3>📧 E-mails de Cadastro</h3>
+            <p style="font-size:13px; color:#aaa; margin-bottom:15px;">Gerenciamento de acessos autorizados ao painel operacional.</p>
+            <div class="table-container" style="max-width:500px;">
+                <table class="cfs-table">
+                    <thead><tr><th>Usuário Administrador</th><th>Perfil</th></tr></thead>
+                    <tbody><tr><td>admin@forcasul.com</td><td><span style="color:#0f8;font-weight:bold;">Master</span></td></tr></tbody>
                 </table>
             </div>
         </div>
 
-        <!-- ABA 2: HISTÓRICO DE ARMAZENAMENTO -->
-        <div id="aba-historico" class="tab-panel">
-            <div class="section-title">🗂️ Histórico de Armazenamento de CSVs (Google Drive)</div>
-            <div class="card">
-                <p style="color: #aaa; font-size: 13px; margin-bottom: 15px;">Registro cronológico dos arquivos CSV importados pela automação e armazenados na pasta <b>CFS_CSV</b>.</p>
-                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
-                    <thead>
-                        <tr style="border-bottom: 2px solid #3ae; color: #3ae;">
-                            <th style="padding: 10px;">Nome do Arquivo</th>
-                            <th style="padding: 10px;">Subpasta (Data)</th>
-                            <th style="padding: 10px;">Tamanho</th>
-                            <th style="padding: 10px;">Status no Drive</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
-                            <td style="padding: 12px 10px; color: #fff;">RDO_LIDER_ALBERTO.tsv</td>
-                            <td style="padding: 12px 10px; color: #fbbf24;">CFS_CSV/2026-12-05/</td>
-                            <td style="padding: 12px 10px; color: #aaa;">45 KB</td>
-                            <td style="padding: 12px 10px;"><span style="color: #0f8; font-weight: bold;">🟢 Sincronizado</span></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- ABA 3: CRUZAMENTO DE DADOS -->
-        <div id="aba-banco" class="tab-panel">
-            <div class="section-title">🗄️ Cruzamento de Dados Mestre (Outros CSVs)</div>
-            <div class="card">
-                <p style="color: #aaa; font-size: 13px; margin-bottom: 20px;">Selecione uma base de dados histórica armazenada para cruzar informações com o RDO do dia atual.</p>
-                <div style="display: flex; gap: 15px; margin-bottom: 20px;">
-                    <select id="select-csv-historico" style="flex: 1; background: #1b2a47; border: 1px solid rgba(255,255,255,0.15); padding: 10px; border-radius: 6px; color: #fff; font-size: 14px;">
-                        <option value="">-- Selecione uma Base do Google Drive --</option>
-                        <option value="base_dezembro">Base Consolidada - Dezembro 2026</option>
-                        <option value="base_efetivo_geral">Cadastro Geral de Colaboradores Ativos</option>
-                    </select>
-                    <button onclick="executarCruzamento()" style="background: #2563eb; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px;">🔄 Cruzar Dados</button>
+        <!-- ABA 2: HISTÓRICO DE ARMAZENAMENTO (Cargas Conectadas com a Dash) -->
+        <div id="painel-historico" class="section-panel active">
+            <h3>📊 Histórico de Armazenamento</h3>
+            <p style="font-size:13px; color:#aaa; margin-bottom:20px;">Todas as cargas realizadas com sucesso na Dashboard ficam registradas aqui de forma isolada.</p>
+            
+            <div class="history-grid">
+                <!-- Caixa Base de Entrada -->
+                <div class="table-container">
+                    <h4>Bases de CSV Entrada (Dia Atual)</h4>
+                    <table class="cfs-table">
+                        <thead><tr><th>Data Cadastrada</th><th style="text-align:right;">Ações</th></tr></thead>
+                        <tbody id="lista-entrada"><tr><td colspan="2" style="color:#aaa;text-align:center;">Nenhuma carga realizada.</td></tr></tbody>
+                    </table>
                 </div>
-                <div id="resultado-cruzamento" style="color: #aaa; font-size: 13px; text-align: center; padding: 20px; border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px;">Nenhum cruzamento executado no momento. Selecione uma base acima.</div>
+
+                <!-- Caixa Base de Fechamento -->
+                <div class="table-container">
+                    <h4>Bases de CSV Entrada e Saída (Dia Passado)</h4>
+                    <table class="cfs-table">
+                        <thead><tr><th>Data Cadastrada</th><th style="text-align:right;">Ações</th></tr></thead>
+                        <tbody id="lista-saida"><tr><td colspan="2" style="color:#aaa;text-align:center;">Nenhuma carga realizada.</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 3: CRUZAMENTO -->
+        <div id="painel-cruzamento" class="section-panel">
+            <h3>🔄 Cruzamento de Outros CSVs</h3>
+            <p style="font-size:13px; color:#aaa; margin-bottom:15px;">Selecione uma base de dados histórica para cruzar com o dia atual.</p>
+            <div style="background:#0c1930; padding:20px; border-radius:6px; border:1px solid rgba(255,255,255,0.05); max-width:60px; min-width:100%; display:flex; gap:15px;">
+                <select class="cfs-select" style="max-width:400px;"><option>-- Selecione uma Base Consolidada --</option></select>
+                <button class="menu-btn" style="background:#1b2a47; border:1px solid #3ae; color:#fff; padding:8px 16px; border-radius:5px; height:36px; white-space:nowrap;">📊 Cruzar Dados</button>
             </div>
         </div>
     </div>
-
     <script>
-        function mudarAba(evento, idAba) {
-            document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
-            document.querySelectorAll('.tab-panel').forEach(painel => painel.classList.remove('active'));
-            evento.currentTarget.classList.add('active');
-            document.getElementById(idAba).classList.add('active');
-        }
+        const $ = id => document.getElementById(id);
 
-        function decidirAcesso(email, acao) {
-            alert(`Usuário ${email} processado via comando nativo Java (${acao}). O e-mail de notificação será disparado automaticamente.`);
-        }
+        // Renderiza o histórico de cargas gravados na Dashboard de forma dinâmica
+        const renderizarHistorico = () => {
+            const entradas = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
+            const saidas = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
 
-        function ejecutarCruzamento() {
-            const base = document.getElementById('select-csv-historico').value;
-            if(!base) { alert("Selecione uma base primeiro!"); return; }
-            document.getElementById('resultado-cruzamento').innerHTML = `<span style="color: #0f8; font-weight: bold;">🟢 Cruzamento concluído!</span><br><br><div style="text-align: left; color: #fff; font-family: monospace; font-size: 12px; background: #071121; padding: 10px; border-radius: 4px;">>> Confrontando divergências entre RDO atual e [ ${base} ]...<br>>> 100% de consistência encontrada na listagem de funcionários ativos.</div>`;
-        }
+            const listaEntrada = $('lista-entrada');
+            const listaSaida = $('lista-saida');
 
-        function voltarDashboard() {
+            // Renderiza a tabela de Entrada Puro
+            const chavesEntrada = Object.keys(entradas).sort();
+            if (chavesEntrada.length > 0) {
+                listaEntrada.innerHTML = chavesEntrada.map(data => `
+                    <tr>
+                        <td><b>${data}</b></td>
+                        <td style="text-align:right;"><button class="btn-del" onclick="removerCarga('cfs_banco_entrada', '${data}')">⚠️ Remover</button></td>
+                    </tr>
+                `).join('');
+            } else {
+                listaEntrada.innerHTML = '<tr><td colspan="2" style="color:#aaa;text-align:center;padding:15px;">Nenhuma carga registrada.</td></tr>';
+            }
+
+            // Renderiza a tabela de Entrada e Saída
+            const chavesSaida = Object.keys(saidas).sort();
+            if (chavesSaida.length > 0) {
+                listaSaida.innerHTML = chavesSaida.map(data => `
+                    <tr>
+                        <td><b>${data}</b></td>
+                        <td style="text-align:right;"><button class="btn-del" onclick="removerCarga('cfs_banco_saida', '${data}')">⚠️ Remover</button></td>
+                    </tr>
+                `).join('');
+            } else {
+                listaSaida.innerHTML = '<tr><td colspan="2" style="color:#aaa;text-align:center;padding:15px;">Nenhuma carga registrada.</td></tr>';
+            }
+        };
+
+        // Permite remover uma carga específica para destravar e aceitar reenvio se necessário
+        window.removerCarga = (chaveBanco, data) => {
+            if (confirm(`⚠️ Tem certeza de que deseja remover a carga do dia ${data}?\nIsso apagará o histórico desta data e permitirá uma nova importação.`)) {
+                let banco = JSON.parse(localStorage.getItem(chaveBanco) || '{}');
+                delete banco[data];
+                localStorage.setItem(chaveBanco, JSON.stringify(banco));
+                
+                // Remove a data também da lista de bloqueio de duplicidade
+                let historicoCargas = JSON.parse(localStorage.getItem('cfs_datas_carregadas') || '[]');
+                historicoCargas = historicoCargas.filter(d => d !== data);
+                localStorage.setItem('cfs_datas_carregadas', JSON.stringify(historicoCargas));
+
+                renderizarHistorico();
+                alert(`✔️ Carga do dia ${data} removida com sucesso!`);
+            }
+        };
+
+        // Gerenciador de navegação entre abas laterais
+        window.mudarAba = (aba) => {
+            document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+
+            $(`painel-${aba}`).classList.add('active');
+            $(`btn-${aba}`).classList.add('active');
+        };
+
+        window.sair = () => {
             window.location.href = "dashboard.html";
-        }
+        };
+
+        // Executa a leitura inicial assim que a tela abre
+        renderizarHistorico();
     </script>
 </body>
 </html>
