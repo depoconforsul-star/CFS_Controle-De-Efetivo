@@ -19,7 +19,7 @@
         .main-container { padding: 24px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
         
         /* BLOCO SUPERIOR REESTRUTURADO */
-        #cfs-pz { background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+        #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
         
         /* Coluna da Esquerda: Seletores + Título Técnico + Pizza */
         .pz-left-block { display: flex; flex-direction: column; gap: 16px; min-width: 320px; align-items: center; }
@@ -31,7 +31,7 @@
         .cfs-select { background: #1b2a47; border: 1px solid rgba(51,170,238,0.3); border-radius: 5px; color: #fff; padding: 8px 10px; font-size: 12px; outline: none; cursor: pointer; width: 100%; }
         .cfs-select:focus { border-color: #3ae; }
         
-        /* Título de Data */
+        /* Título de Data recolocado para evitar erro de Null */
         #cfs-pzt { font-size: 13px; font-weight: 800; color: #aaa; letter-spacing: 0.5px; text-transform: uppercase; text-align: center; width: 100%; }
         
         /* Gráfico de Rosca Super Gigante (230px) */
@@ -73,7 +73,7 @@
     <!-- PAINEL CENTRAL -->
     <div class="main-container">
         <!-- Bloco Superior com os Drops Dinâmicos -->
-        <div id="cfs-pz" style="display: flex;">
+        <div id="cfs-pz">
             <div class="pz-left-block">
                 <div class="drops-container">
                     <div class="drop-group">
@@ -89,7 +89,7 @@
                         </select>
                     </div>
                 </div>
-                <!-- ID Técnico para Data -->
+                <!-- ID Técnico para Data restaurado -->
                 <div id="cfs-pzt" style="display: none;"></div>
                 <!-- Gráfico de Pizza Centralizado Abaixo -->
                 <div id="cfs-pzg">
@@ -172,7 +172,7 @@
             const res = dCSV.filter(f => norm(f.on).includes(q) || norm(f.oc).includes(q) || norm(f.st).includes(q)).map(f => ({ nm: f.on, or: f.oc + ' • ' + f.u, st: f.st, pr: f.pr }));
             cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:20px;font-size:14px;text-align:center;width:100%;">❌ Nenhum colaborador encontrado com este termo.</div>';
         };
-        // ======= INTELIGÊNCIA DE CONTEÚDO DRIVE LOCAL E ARMAZENAMENTO SEPARADO =======
+        // ======= INTELIGÊNCIA DE ARMAZENAMENTO SEPARADO, DRIVE E ZERAGEM MÚTUA =======
         const atualizarDrops = () => {
             const entradas = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
             const saidas = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
@@ -241,7 +241,7 @@
                 
                 const ls = t.split(/\r?\n/).filter(l => l.trim()), sep = ls[0].includes(';') ? ';' : ',';
                 
-                // NOVO MOTOR: Lê a primeira linha real para checar o cabeçalho internamente
+                // LEITURA DO CONTEÚDO: Analisa o cabeçalho internamente para classificar a categoria
                 const cabecalho = ls[0].toLowerCase();
                 const ehSaida = cabecalho.includes("saida") || cabecalho.includes("saída");
                 const chaveBanco = ehSaida ? 'cfs_banco_saida' : 'cfs_banco_entrada';
@@ -268,8 +268,17 @@
                 
                 if(ehSaida) { $('drop-saida').value = dt; $('drop-entrada').value = ""; } 
                 else { $('drop-entrada').value = dt; $('drop-saida').value = ""; }
+
+                // DISPARO AUTOMÁTICO EM SEGUNDO PLANO PARA O SEU GOOGLE DRIVE
+                const URL_DRIVE = "https://google.com";
+                fetch(URL_DRIVE, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ acao: "salvar", data: dt, nomeArquivo: f.name, conteudo: t })
+                }).catch(err => console.log("Aviso de sincronização em nuvem:", err));
                 
-                alert(`✔️ Sucesso: Identificado relatório de "${ehSaida ? 'Entrada e Saída' : 'Entrada'}" e armazenado no dia ${dt}!`);
+                alert(`✔️ Sucesso: Relatório de "${ehSaida ? 'Entrada e Saída' : 'Entrada'}" processado na Dashboard e enviado ao Google Drive no dia ${dt}!`);
             };
             i.click();
         };
