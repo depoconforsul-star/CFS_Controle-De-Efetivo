@@ -19,7 +19,7 @@
         .main-container { padding: 24px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
         
         /* BLOCO SUPERIOR PRINCIPAL */
-        #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+        #cfs-pz { display: flex; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
         
         /* Coluna da Esquerda: Seletores + Pizza */
         .pz-left-block { display: flex; flex-direction: column; gap: 16px; min-width: 320px; align-items: center; }
@@ -34,7 +34,7 @@
         #cfs-pzt { font-size: 13px; font-weight: 800; color: #aaa; letter-spacing: 0.5px; text-transform: uppercase; text-align: center; width: 100%; }
         
         /* Gráfico de Rosca Super Gigante (230px) */
-        #cfs-pzg { width: 230px; height: 230px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0,0,0,0.6); position: relative; }
+        #cfs-pzg { width: 230px; height: 230px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0,0,0,0.6); position: relative; background: #1b2a47; }
         #cfs-pzc { width: 174px; height: 174px; background: #122544; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; }
         
         /* Métricas Totais do Meio */
@@ -51,13 +51,13 @@
         .grid-velas-verticais { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; margin-top: 10px; width: 100%; }
         .grid-busca-reta { display: flex; flex-direction: column; gap: 12px; width: 100%; }
 
-        /* AJUSTE FLUIDO OPERACIONAL PARA SMARTPHONES - SEM ESMAGAMENTO */
+        /* AJUSTE FLUIDO OPERACIONAL PARA SMARTPHONES */
         @media (max-width: 768px) {
             .cfs-header { padding: 12px; flex-direction: column; gap: 12px; text-align: center; }
             .cfs-header-buttons { width: 100%; justify-content: center; }
             #cfs-pz { flex-direction: column; gap: 20px; align-items: center; padding: 16px; width: 100%; }
             .pz-left-block { width: 100%; min-width: 100%; }
-            #cfs-pzg { width: 200px; height: 200px; } /* Ajuste sutil para caber em telas de celulares */
+            #cfs-pzg { width: 200px; height: 200px; }
             #cfs-pzc { width: 150px; height: 150px; }
             #cfs-pzl { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.15); padding-right: 0; padding-bottom: 16px; width: 100%; height: auto; min-height: auto; }
             #cfs-pzj { width: 100%; max-width: 100%; height: auto; }
@@ -101,11 +101,9 @@
                         </select>
                     </div>
                 </div>
-                <!-- ID Técnico para Data -->
                 <div id="cfs-pzt" style="display: none;"></div>
-                <!-- Gráfico de Pizza Centralizado Abaixo -->
                 <div id="cfs-pzg">
-                    <div id="cfs-pzc"></div>
+                    <div id="cfs-pzc"><span style="font-size:12px;color:#aaa;">SELECIONE O DIA</span></div>
                 </div>
             </div>
             <div id="cfs-pzl"></div>
@@ -122,13 +120,12 @@
         const $ = id => document.getElementById(id);
         const norm = str => (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
         
-        // LINK OFICIAL DA SUA IMPLANTAÇÃO DO GOOGLE APPS SCRIPT
+        // LINK OFICIAL DA IMPLANTAÇÃO GOOGLE APPS SCRIPT
         const URL_DRIVE = "https://google.com";
 
         let dCSV = null;
         let dCg = {};
 
-        // Linha esticada horizontalmente para a pesquisa rápida de colaboradores
         const rowH = n => `<div style="padding:14px 20px;background:#122544;border:1px solid rgba(51,170,238,0.15);border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:14px;width:100%;box-shadow:0 4px 10px rgba(0,0,0,0.25);"><div><b style="color:#fff;font-size:15px;display:inline-block;margin-right:15px;">${n.nm}</b><span style="color:#3ae;font-weight:600;font-size:12px;background:rgba(51,170,238,0.1);padding:3px 8px;border-radius:4px;">${n.or}</span></div><span style="background:${n.pr?'#143a24':'#4a1515'};color:${n.pr?'#0f8':'#f66'};padding:5px 12px;border-radius:4px;font-size:12px;font-weight:bold;white-space:nowrap;letter-spacing:0.5px;">${n.st}</span></div>`;
         
         const abrir = (t, l) => {
@@ -188,25 +185,31 @@
             cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:20px;font-size:14px;text-align:center;width:100%;">❌ Nenhum colaborador encontrado com este termo.</div>';
         };
 
-        // ======= MOTOR DE SINCRONIZAÇÃO UNIVERSAL (GOOGLE DRIVE + CACHE) =======
+        // ======= SINCRONIZAÇÃO NUVEM + CACHE LOCAL =======
         const atualizarDrops = async () => {
-            try {
-                const resp = await fetch(URL_DRIVE);
-                const nuvem = await resp.json();
-                
-                const entradas = nuvem.entradas || [];
-                const saidas = nuvem.saidas || [];
+            const localEntradas = Object.keys(JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}'));
+            const localSaidas = Object.keys(JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}'));
 
-                $('drop-entrada').innerHTML = '<option value="">Selecione o Dia...</option>' + 
-                    entradas.sort().map(d => `<option value="${d}">${d}</option>`).join('');
-                    
-                $('drop-saida').innerHTML = '<option value="">Selecione o Dia...</option>' + 
-                    saidas.sort().map(d => `<option value="${d}">${d}</option>`).join('');
+            let nuvemEntradas = [];
+            let nuvemSaidas = [];
+
+            try {
+                const resp = await fetch(URL_DRIVE + "?t=" + Date.now());
+                const nuvem = await resp.json();
+                nuvemEntradas = nuvem.entradas || [];
+                nuvemSaidas = nuvem.saidas || [];
             } catch (e) {
-                console.error("Erro ao sincronizar datas da nuvem:", e);
-                $('drop-entrada').innerHTML = '<option value="">Selecione o Dia...</option>';
-                $('drop-saida').innerHTML = '<option value="">Selecione o Dia...</option>';
+                console.warn("Lendo cache local:", e);
             }
+
+            const todasEntradas = [...new Set([...nuvemEntradas, ...localEntradas])].sort();
+            const todasSaidas = [...new Set([...nuvemSaidas, ...localSaidas])].sort();
+
+            $('drop-entrada').innerHTML = '<option value="">Selecione o Dia...</option>' + 
+                todasEntradas.map(d => `<option value="${d}">${d}</option>`).join('');
+                
+            $('drop-saida').innerHTML = '<option value="">Selecione o Dia...</option>' + 
+                todasSaidas.map(d => `<option value="${d}">${d}</option>`).join('');
         };
 
         const carregarDia = async (dia, categoria) => {
@@ -217,7 +220,7 @@
             let banco = JSON.parse(localStorage.getItem(categoria) || '{}');
             if (banco[dia]) {
                 dCSV = banco[dia];
-                $('btn-csv').innerText = dCSV.length + ' Colaboradores';
+                $('btn-csv').innerText = '📥 Carga de CSV (' + dCSV.length + ')';
                 plot(dia);
                 return;
             }
@@ -229,10 +232,10 @@
                     dCSV = res.dadosCSV;
                     banco[dia] = dCSV;
                     localStorage.setItem(categoria, JSON.stringify(banco));
-                    $('btn-csv').innerText = dCSV.length + ' Colaboradores';
+                    $('btn-csv').innerText = '📥 Carga de CSV (' + dCSV.length + ')';
                     plot(dia);
                 } else {
-                    alert("❌ Dados não encontrados para este dia na nuvem.");
+                    alert("❌ Dados não encontrados na nuvem para este dia.");
                     $('btn-csv').innerText = textoAnterior;
                 }
             } catch (e) {
@@ -295,11 +298,10 @@
                 let dt = ''; ls.slice(1).forEach(l => { const c = l.replace(/"/g, '').split(sep); if (!dt && c[3]) dt = c[3].trim(); });
                 if (!dt) { alert("❌ Erro: Data do relatório não encontrada!"); return; }
 
-                // Verifica nos seletores atuais se o dia já existe na nuvem
                 const seletorAtual = ehSaida ? $('drop-saida') : $('drop-entrada');
                 const jaExisteNaNuvem = Array.from(seletorAtual.options).some(opt => opt.value === dt);
                 if (jaExisteNaNuvem) { 
-                    alert(`❌ Erro: O CSV do dia ${dt} para esta categoria já está salvo na nuvem!\nCarga bloqueada para evitar duplicidade.`); 
+                    alert(`❌ Erro: O CSV do dia ${dt} para esta categoria já está salvo!\nCarga bloqueada para evitar duplicidade.`); 
                     return; 
                 }
 
@@ -317,22 +319,39 @@
                 banco[dt] = mp; localStorage.setItem(chaveBanco, JSON.stringify(banco));
                 dCSV = mp; $('btn-csv').innerText = '⏳ Salvando na nuvem...'; plot(dt);
                 
-                // ENVIA CSV + JSON ESTRUTURADO PARA O DRIVE
-                await fetch(URL_DRIVE, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ acao: "salvar", data: dt, nomeArquivo: f.name, conteudo: t, dadosProcessados: mp })
-                }).catch(err => console.log("Aviso de sincronização em nuvem:", err));
+                // ENVIA COMO TEXT/PLAIN PARA O GOOGLE APPS SCRIPT GRAVAR SEM BLOQUEIO CORS
+                let salvouNuvem = false;
+                try {
+                    const respPost = await fetch(URL_DRIVE, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({ 
+                            acao: "salvar", 
+                            data: dt, 
+                            nomeArquivo: f.name, 
+                            conteudo: t, 
+                            dadosProcessados: mp 
+                        })
+                    });
+                    const resJson = await respPost.json();
+                    if (resJson.sucesso) {
+                        salvouNuvem = true;
+                    } else {
+                        alert("⚠️ O painel carregou aqui, mas o Google Drive retornou erro: " + resJson.erro);
+                    }
+                } catch (err) {
+                    console.error("Erro ao enviar para o Drive:", err);
+                }
                 
-                $('btn-csv').innerText = mp.length + ' Colaboradores';
-                
-                // Atualiza os seletores e seleciona o dia recém-importado
+                $('btn-csv').innerText = '📥 Carga de CSV (' + mp.length + ')';
                 await atualizarDrops();
-                if(ehSaida) { $('drop-saida').value = dt; $('drop-entrada').value = ""; } 
+                
+                if (ehSaida) { $('drop-saida').value = dt; $('drop-entrada').value = ""; } 
                 else { $('drop-entrada').value = dt; $('drop-saida').value = ""; }
 
-                alert(`✔️ Sucesso: Relatório de "${ehSaida ? 'Entrada e Saída' : 'Entrada'}" processado e sincronizado na nuvem para todos no dia ${dt}!`);
+                if (salvouNuvem) {
+                    alert(`✔️ Sucesso: Relatório de "${ehSaida ? 'Entrada e Saída' : 'Entrada'}" gravado no Google Drive e disponível para todos no dia ${dt}!`);
+                }
             };
             i.click();
         };
