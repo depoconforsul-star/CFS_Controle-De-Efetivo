@@ -18,7 +18,7 @@
         /* Container Principal */
         .main-container { padding: 24px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
         
-        /* BLOCO SUPERIOR REESTRUTURADO */
+        /* BLOCO SUPERIOR CENTRALIZADO */
         #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
         
         /* Coluna da Esquerda: Seletores + Pizza */
@@ -31,7 +31,7 @@
         .cfs-select { background: #1b2a47; border: 1px solid rgba(51,170,238,0.3); border-radius: 5px; color: #fff; padding: 8px 10px; font-size: 12px; outline: none; cursor: pointer; width: 100%; }
         .cfs-select:focus { border-color: #3ae; }
         
-        /* Gráfico de Rosca Centralizado Embaixo dos Drops */
+        /* Gráfico de Rosca Super Gigante (230px) */
         #cfs-pzg { width: 230px; height: 230px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0,0,0,0.6); position: relative; }
         #cfs-pzc { width: 174px; height: 174px; background: #122544; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; }
         
@@ -86,7 +86,7 @@
                         </select>
                     </div>
                 </div>
-                <!-- Gráfico União Gigante Centralizado Abaixo -->
+                <!-- Gráfico de Pizza Centralizado Abaixo -->
                 <div id="cfs-pzg">
                     <div id="cfs-pzc"></div>
                 </div>
@@ -167,7 +167,7 @@
             const res = dCSV.filter(f => norm(f.on).includes(q) || norm(f.oc).includes(q) || norm(f.st).includes(q)).map(f => ({ nm: f.on, or: f.oc + ' • ' + f.u, st: f.st, pr: f.pr }));
             cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:20px;font-size:14px;text-align:center;width:100%;">❌ Nenhum colaborador encontrado com este termo.</div>';
         };
-        // ======= INTELIGÊNCIA DE ARMAZENAMENTO SEPARADO E ZERAGEM MÚTUA =======
+        // ======= INTELIGÊNCIA DE CARGA CORRIGIDA COM RENDERIZAÇÃO IMEDIATA =======
         const atualizarDrops = () => {
             const entradas = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
             const saidas = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
@@ -179,20 +179,24 @@
                 Object.keys(saidas).sort().map(d => `<option value="${d}">${d}</option>`).join('');
         };
 
-        // REGRA DE ZERAGEM MÚTUA 1: Se escolher Entrada, limpa a Saída
+        // CORREÇÃO: Força o gráfico a renderizar na hora que muda o Drop-Entrada
         $('drop-entrada').onchange = e => {
             const dia = e.target.value; if (!dia) return;
             $('drop-saida').value = ""; 
             const banco = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
-            dCSV = banco[dia]; $('btn-csv').innerText = dCSV.length + ' Colaboradores'; plot(dia);
+            dCSV = banco[dia]; 
+            $('btn-csv').innerText = dCSV.length + ' Colaboradores'; 
+            plot(dia); // Ativa o motor da pizza imediatamente
         };
 
-        // REGRA DE ZERAGEM MÚTUA 2: Se escolher Saída, limpa a Entrada
+        // CORREÇÃO: Força o gráfico a renderizar na hora que muda o Drop-Saída
         $('drop-saida').onchange = e => {
             const dia = e.target.value; if (!dia) return;
             $('drop-entrada').value = ""; 
             const banco = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
-            dCSV = banco[dia]; $('btn-csv').innerText = dCSV.length + ' Colaboradores'; plot(dia);
+            dCSV = banco[dia]; 
+            $('btn-csv').innerText = dCSV.length + ' Colaboradores'; 
+            plot(dia); // Ativa o motor da pizza imediatamente
         };
 
         const plot = dt => {
@@ -204,7 +208,7 @@
                 dCg[f.u].col.push(item);
             });
             const tot = pg + ag, pp = tot ? Math.round(pg / tot * 100) : 0;
-            $('cfs-pz').style.display = 'flex';
+            $('cfs-pz').style.display = 'flex'; // Exibe o bloco superior inteiro na hora
             $('cfs-pzt').innerText = 'EFETIVO' + (dt ? ' • ' + dt : '');
             $('cfs-pzg').style.background = `conic-gradient(#00A859 0% ${pp}%, #E74C3C ${pp}% 100%)`;
             $('cfs-pzc').innerHTML = `<span style="font-size:32px;color:#0f8">${pp}%</span><span style="font-size:11px;color:#aaa;letter-spacing:0.5px">PRESENTE</span>`;
@@ -236,8 +240,9 @@
                 let dt = ''; ls.slice(1).forEach(l => { const c = l.replace(/"/g, '').split(sep); if (!dt && c[3]) dt = c[3].trim(); });
                 if (!dt) { alert("❌ Erro: Data do relatório não encontrada!"); return; }
 
-                const nomeMinusculo = f.name.toLowerCase();
-                const ehSaida = nomeMinusculo.includes("saida") || nomeMinusculo.includes("saída");
+                // CORREÇÃO: Filtro ultra amplo para capturar qualquer variação de Entrada e Saída
+                const nomeM = f.name.toLowerCase();
+                const ehSaida = nomeM.includes("saida") || nomeM.includes("saída") || nomeM.includes("fechamento") || nomeM.includes("misto") || nomeM.includes("entrada_saida");
                 const chaveBanco = ehSaida ? 'cfs_banco_saida' : 'cfs_banco_entrada';
 
                 let banco = JSON.parse(localStorage.getItem(chaveBanco) || '{}');
@@ -275,7 +280,6 @@
             } else { alert("❌ Senha de administrador incorreta! Acesso negado."); }
         }
         
-        // Inicializa preenchendo os seletores com o histórico ao carregar a página
         atualizarDrops();
     </script>
 </body>
