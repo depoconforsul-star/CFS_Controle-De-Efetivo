@@ -3,129 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acesso - Sistema CFS</title>
+    <title>Painel de Controle - Consórcio Força Sul</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
-        body { background-color: #071121; color: #ffffff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-        .container { background: #122544; border: 2px solid #3ae; border-radius: 10px; width: 100%; max-width: 420px; padding: 30px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7); }
-        .header { text-align: center; margin-bottom: 25px; }
-        .header h2 { color: #3ae; font-size: 22px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 5px; }
-        .header p { color: #aaa; font-size: 13px; }
-        .form-group { margin-bottom: 18px; position: relative; }
-        .form-group label { display: block; font-size: 12px; color: #aaa; margin-bottom: 6px; font-weight: 600; }
-        .form-group input { width: 100%; background: #1b2a47; border: 1px solid rgba(255, 255, 255, 0.15); padding: 10px 14px; border-radius: 6px; color: #fff; font-size: 14px; transition: border-color 0.2s; }
-        .form-group input:focus { outline: none; border-color: #3ae; }
-        .btn { width: 100%; background: linear-gradient(135deg, #0054A6 0%, #003B75 100%); color: white; border: 1px solid rgba(255,255,255,0.25); padding: 12px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 59, 117, 0.4); transition: transform 0.1s, box-shadow 0.1s; margin-top: 10px; }
-        .btn:active { transform: scale(0.98); }
-        .links-container { display: flex; justify-content: space-between; margin-top: 15px; font-size: 12px; }
-        .links-container a { color: #3ae; text-decoration: none; cursor: pointer; }
-        .links-container a:hover { text-decoration: underline; }
-        .box-toggle { display: none; }
-        .box-toggle.active { display: block; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background-color: #071121; color: #ffffff; min-height: 100vh; overflow-x: hidden; }
+        
+        /* Barra Superior */
+        .cfs-header { background: #0c1930; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #3ae; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .cfs-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; letter-spacing: 0.5px; color: #fff; }
+        .cfs-header-buttons { display: flex; gap: 12px; }
+        .cfs-btn-top { background: #1b2a47; border: 1px solid #3ae; color: #fff; padding: 7px 14px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 6px; transition: background 0.2s; }
+        .cfs-btn-top:hover { background: #1b3a6b; }
+        
+        /* Container Principal */
+        .main-container { padding: 20px; max-width: 1300px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        
+        /* Seção do Gráfico de Rosca */
+        #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 18px; border-radius: 8px; justify-content: space-between; gap: 20px; flex-wrap: wrap; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+        .pz-left { display: flex; flex-direction: column; gap: 10px; min-width: 180px; }
+        #cfs-pzt { font-size: 13px; font-weight: 800; color: #3ae; letter-spacing: 0.3px; }
+        #cfs-pzg { width: 110px; height: 110px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 5px 0; }
+        #cfs-pzc { width: 84px; height: 84px; background: #122544; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; }
+        #cfs-pzl { font-size: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 160px; justify-content: center; }
+        #cfs-pzj { font-size: 11px; min-width: 220px; max-height: 130px; overflow-y: auto; background: rgba(0,0,0,0.15); padding: 8px; border-radius: 4px; }
+        
+        /* Barra de Busca */
+        .search-box { width: 100%; background: #122544; border: 1px solid rgba(51,170,238,0.15); padding: 10px 15px; border-radius: 6px; color: #fff; font-size: 14px; }
+        .search-box:focus { outline: none; border-color: #3ae; }
+        
+        /* Grid das Velas / Barras Verticais */
+        #cfs-gc { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 15px; margin-top: 10px; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- TELA DE LOGIN -->
-        <div id="box-login" class="box-toggle active">
-            <div class="header">
-                <h2>CONSÓRCIO FORÇA SUL</h2>
-                <p>Controle Operacional - Login</p>
-            </div>
-            <form id="form-login" onsubmit="executarLogin(event)">
-                <div class="form-group">
-                    <label>E-MAIL</label>
-                    <input type="email" id="login-email" required placeholder="seu-email@gestor.com">
-                </div>
-                <div class="form-group">
-                    <label>SENHA</label>
-                    <input type="password" id="login-senha" required placeholder="••••••••">
-                </div>
-                <button type="submit" class="btn">ENTRAR NO SISTEMA</button>
-            </form>
-            <div class="links-container">
-                <a onclick="alternarTela('box-cadastro')">Criar Cadastro</a>
-                <a onclick="alternarTela('box-esqueci')">Perdi a senha</a>
-            </div>
-        </div>
-
-        <!-- TELA DE CADASTRO -->
-        <div id="box-cadastro" class="box-toggle">
-            <div class="header">
-                <h2>CRIAR CADASTRO</h2>
-                <p>Insira seus dados para solicitar acesso</p>
-            </div>
-            <form id="form-cadastro" onsubmit="executarCadastro(event)">
-                <div class="form-group">
-                    <label>E-MAIL CORPORATIVO</label>
-                    <input type="email" id="cad-email" required placeholder="nome@empresa.com">
-                </div>
-                <div class="form-group">
-                    <label>CRIAR SENHA</label>
-                    <input type="password" id="cad-senha" required placeholder="Mínimo 6 caracteres">
-                </div>
-                <div class="form-group">
-                    <label>CONFIRMAR SENHA</label>
-                    <input type="password" id="cad-senha-conf" required placeholder="Repita a senha">
-                </div>
-                <button type="submit" class="btn" style="background: linear-gradient(135deg, #00A859 0%, #006633 100%); box-shadow: 0 4px 10px rgba(0, 168, 89, 0.3);">
-                    SOLICITAR ACESSO
-                </button>
-            </form>
-            <div class="links-container" style="justify-content: center;">
-                <a onclick="alternarTela('box-login')">Já tenho conta? Fazer Login</a>
-            </div>
-        </div>
-
-        <!-- TELA DE RECUPERAÇÃO DE SENHA -->
-        <div id="box-esqueci" class="box-toggle">
-            <div class="header">
-                <h2>RECUPERAR SENHA</h2>
-                <p>Enviaremos um link de redefinição para seu e-mail</p>
-            </div>
-            <form id="form-esqueci" onsubmit="executarRecuperacao(event)">
-                <div class="form-group">
-                    <label>E-MAIL CADASTRADO</label>
-                    <input type="email" id="rec-email" required placeholder="seu-email@empresa.com">
-                </div>
-                <button type="submit" class="btn" style="background: linear-gradient(135deg, #F58220 0%, #B35300 100%); box-shadow: 0 4px 10px rgba(245, 130, 32, 0.3);">
-                    ENVIAR LINK DE REDEFINIÇÃO
-                </button>
-            </form>
-            <div class="links-container" style="justify-content: center;">
-                <a onclick="alternarTela('box-login')">Voltar para o Login</a>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        function alternarTela(idBox) {
-            document.querySelectorAll('.box-toggle').forEach(box => box.classList.remove('active'));
-            const boxAlvo = document.getElementById(idBox);
-            if (boxAlvo) boxAlvo.classList.add('active');
-        }
-
-        async function executarLogin(event) {
-            event.preventDefault();
-            alert("Acesso autorizado de teste! Redirecionando...");
-            window.location.href = "dashboard.html";
-        }
-
-        async function executarCadastro(event) {
-            event.preventDefault();
-            if (document.getElementById('cad-senha').value !== document.getElementById('cad-senha-conf').value) {
-                alert("⚠️ As senhas não conferem!");
-                return;
-            }
-            alert("Solicitação enviada nativamente para o Java! Aguarde aprovação por e-mail.");
-            alternarTela('box-login');
-        }
-
-        async function executarRecuperacao(event) {
-            event.preventDefault();
-            alert("Link enviado para o seu Gmail via gerenciador de tarefas nativo Java.");
-            alternarTela('box-login');
-        }
-    </script>
-</body>
-</html>
