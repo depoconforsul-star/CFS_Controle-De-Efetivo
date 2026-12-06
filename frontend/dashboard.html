@@ -91,13 +91,13 @@
                     <div class="drop-group">
                         <label>CSV Entrada</label>
                         <select id="drop-entrada" class="cfs-select">
-                            <option value="">Selecione o Dia...</option>
+                            <option value="">Carregando...</option>
                         </select>
                     </div>
                     <div class="drop-group">
                         <label>CSV Entrada e Saída</label>
                         <select id="drop-saida" class="cfs-select">
-                            <option value="">Selecione o Dia...</option>
+                            <option value="">Carregando...</option>
                         </select>
                     </div>
                 </div>
@@ -118,10 +118,12 @@
         <!-- Grid que alterna dinamicamente de Velas para Busca -->
         <div id="cfs-gc" class="grid-velas-verticais"></div>
     </div>
-
     <script>
         const $ = id => document.getElementById(id);
         const norm = str => (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+        
+        // LINK OFICIAL DA SUA IMPLANTAÇÃO DO GOOGLE APPS SCRIPT
+        const URL_DRIVE = "https://google.com";
 
         let dCSV = null;
         let dCg = {};
@@ -138,6 +140,7 @@
             document.body.appendChild(b);
             $('cfs-xb').onclick = () => b.remove();
         };
+
         const grp = c => {
             let r = c.toUpperCase().trim();
             if (r.includes('AMBIENT')) return 'MEIO AMBIENTE';
@@ -184,34 +187,69 @@
             const res = dCSV.filter(f => norm(f.on).includes(q) || norm(f.oc).includes(q) || norm(f.st).includes(q)).map(f => ({ nm: f.on, or: f.oc + ' • ' + f.u, st: f.st, pr: f.pr }));
             cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:20px;font-size:14px;text-align:center;width:100%;">❌ Nenhum colaborador encontrado com este termo.</div>';
         };
-        // ======= MOTOR DE SINCRONIZAÇÃO E RENDERIZAÇÃO LOCAL ESTÁVEL =======
-        const atualizarDrops = () => {
-            const entradas = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
-            const saidas = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
-            
-            $('drop-entrada').innerHTML = '<option value="">Selecione o Dia...</option>' + 
-                Object.keys(entradas).sort().map(d => `<option value="${d}">${d}</option>`).join('');
+
+        // ======= MOTOR DE SINCRONIZAÇÃO UNIVERSAL (GOOGLE DRIVE + CACHE) =======
+        const atualizarDrops = async () => {
+            try {
+                const resp = await fetch(URL_DRIVE);
+                const nuvem = await resp.json();
                 
-            $('drop-saida').innerHTML = '<option value="">Selecione o Dia...</option>' + 
-                Object.keys(saidas).sort().map(d => `<option value="${d}">${d}</option>`).join('');
+                const entradas = nuvem.entradas || [];
+                const saidas = nuvem.saidas || [];
+
+                $('drop-entrada').innerHTML = '<option value="">Selecione o Dia...</option>' + 
+                    entradas.sort().map(d => `<option value="${d}">${d}</option>`).join('');
+                    
+                $('drop-saida').innerHTML = '<option value="">Selecione o Dia...</option>' + 
+                    saidas.sort().map(d => `<option value="${d}">${d}</option>`).join('');
+            } catch (e) {
+                console.error("Erro ao sincronizar datas da nuvem:", e);
+                $('drop-entrada').innerHTML = '<option value="">Selecione o Dia...</option>';
+                $('drop-saida').innerHTML = '<option value="">Selecione o Dia...</option>';
+            }
+        };
+
+        const carregarDia = async (dia, categoria) => {
+            if (!dia) return;
+            const textoAnterior = $('btn-csv').innerText;
+            $('btn-csv').innerText = '⏳ Baixando...';
+            
+            let banco = JSON.parse(localStorage.getItem(categoria) || '{}');
+            if (banco[dia]) {
+                dCSV = banco[dia];
+                $('btn-csv').innerText = dCSV.length + ' Colaboradores';
+                plot(dia);
+                return;
+            }
+
+            try {
+                const resp = await fetch(`${URL_DRIVE}?acao=ler&categoria=${categoria}&data=${encodeURIComponent(dia)}`);
+                const res = await resp.json();
+                if (res.dadosCSV) {
+                    dCSV = res.dadosCSV;
+                    banco[dia] = dCSV;
+                    localStorage.setItem(categoria, JSON.stringify(banco));
+                    $('btn-csv').innerText = dCSV.length + ' Colaboradores';
+                    plot(dia);
+                } else {
+                    alert("❌ Dados não encontrados para este dia na nuvem.");
+                    $('btn-csv').innerText = textoAnterior;
+                }
+            } catch (e) {
+                alert("❌ Erro de conexão ao baixar dados do dia.");
+                $('btn-csv').innerText = textoAnterior;
+            }
         };
 
         $('drop-entrada').onchange = e => {
-            const dia = e.target.value; if (!dia) return;
             $('drop-saida').value = ""; 
-            const banco = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
-            dCSV = banco[dia]; if (!dCSV) return;
-            $('btn-csv').innerText = dCSV.length + ' Colaboradores'; plot(dia); 
+            carregarDia(e.target.value, 'cfs_banco_entrada');
         };
 
         $('drop-saida').onchange = e => {
-            const dia = e.target.value; if (!dia) return;
             $('drop-entrada').value = ""; 
-            const banco = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
-            dCSV = banco[dia]; if (!dCSV) return;
-            $('btn-csv').innerText = dCSV.length + ' Colaboradores'; plot(dia); 
+            carregarDia(e.target.value, 'cfs_banco_saida');
         };
-
         const plot = dt => {
             dCg = {}; let pg = 0, ag = 0, just = {};
             dCSV.forEach(f => {
@@ -257,8 +295,13 @@
                 let dt = ''; ls.slice(1).forEach(l => { const c = l.replace(/"/g, '').split(sep); if (!dt && c[3]) dt = c[3].trim(); });
                 if (!dt) { alert("❌ Erro: Data do relatório não encontrada!"); return; }
 
-                let banco = JSON.parse(localStorage.getItem(chaveBanco) || '{}');
-                if (banco[dt]) { alert(`❌ Erro: O CSV do dia ${dt} para esta categoria já foi importado!\nCarga bloqueada para evitar duplicidade.`); return; }
+                // Verifica nos seletores atuais se o dia já existe na nuvem
+                const seletorAtual = ehSaida ? $('drop-saida') : $('drop-entrada');
+                const jaExisteNaNuvem = Array.from(seletorAtual.options).some(opt => opt.value === dt);
+                if (jaExisteNaNuvem) { 
+                    alert(`❌ Erro: O CSV do dia ${dt} para esta categoria já está salvo na nuvem!\nCarga bloqueada para evitar duplicidade.`); 
+                    return; 
+                }
 
                 const mp = [];
                 ls.slice(1).forEach(l => {
@@ -270,23 +313,26 @@
                     }
                 });
                 
+                let banco = JSON.parse(localStorage.getItem(chaveBanco) || '{}');
                 banco[dt] = mp; localStorage.setItem(chaveBanco, JSON.stringify(banco));
-                dCSV = mp; $('btn-csv').innerText = mp.length + ' Colaboradores'; plot(dt);
-                atualizarDrops();
+                dCSV = mp; $('btn-csv').innerText = '⏳ Salvando na nuvem...'; plot(dt);
                 
-                if(ehSaida) { $('drop-saida').value = dt; $('drop-entrada').value = ""; } 
-                else { $('drop-entrada').value = dt; $('drop-saida').value = ""; }
-
-                // O SEU LINK OFICIAL DO GOOGLE DRIVE EM SEGUNDO PLANO
-                const URL_DRIVE = "https://script.google.com/macros/s/AKfycby0VVuxwr4kN0EQWK1-KV6qY6J7lJI-RWThjVZ-xsZfYEq-1-jf3VdU9fHVmxup9YVW/exec";
-                fetch(URL_DRIVE, {
+                // ENVIA CSV + JSON ESTRUTURADO PARA O DRIVE
+                await fetch(URL_DRIVE, {
                     method: "POST",
                     mode: "no-cors",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ acao: "salvar", data: dt, nomeArquivo: f.name, conteudo: t })
+                    body: JSON.stringify({ acao: "salvar", data: dt, nomeArquivo: f.name, conteudo: t, dadosProcessados: mp })
                 }).catch(err => console.log("Aviso de sincronização em nuvem:", err));
                 
-                alert(`✔️ Sucesso: Relatório de "${ehSaida ? 'Entrada e Saída' : 'Entrada'}" processado na Dashboard e enviado ao Google Drive no dia ${dt}!`);
+                $('btn-csv').innerText = mp.length + ' Colaboradores';
+                
+                // Atualiza os seletores e seleciona o dia recém-importado
+                await atualizarDrops();
+                if(ehSaida) { $('drop-saida').value = dt; $('drop-entrada').value = ""; } 
+                else { $('drop-entrada').value = dt; $('drop-saida').value = ""; }
+
+                alert(`✔️ Sucesso: Relatório de "${ehSaida ? 'Entrada e Saída' : 'Entrada'}" processado e sincronizado na nuvem para todos no dia ${dt}!`);
             };
             i.click();
         };
