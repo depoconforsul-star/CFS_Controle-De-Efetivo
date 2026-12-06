@@ -18,7 +18,7 @@
         /* Container Principal */
         .main-container { padding: 24px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
         
-        /* BLOCO SUPERIOR REESTRUTURADO */
+        /* BLOCO SUPERIOR RESPONSIVO */
         #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: flex-start; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
         
         /* Coluna da Esquerda: Seletores + Título Técnico + Pizza */
@@ -31,7 +31,6 @@
         .cfs-select { background: #1b2a47; border: 1px solid rgba(51,170,238,0.3); border-radius: 5px; color: #fff; padding: 8px 10px; font-size: 12px; outline: none; cursor: pointer; width: 100%; }
         .cfs-select:focus { border-color: #3ae; }
         
-        /* Título de Data recolocado para evitar erro de Null */
         #cfs-pzt { font-size: 13px; font-weight: 800; color: #aaa; letter-spacing: 0.5px; text-transform: uppercase; text-align: center; width: 100%; }
         
         /* Gráfico de Rosca Super Gigante (230px) */
@@ -51,6 +50,18 @@
         /* Velas Verticais Clássicas */
         .grid-velas-verticais { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; margin-top: 10px; width: 100%; }
         .grid-busca-reta { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+
+        /* INTERVENÇÃO DE DESIGN OPERACIONAL PARA CELULARES */
+        @media (max-width: 768px) {
+            .cfs-header { padding: 10px 16px; flex-direction: column; gap: 10px; text-align: center; }
+            .cfs-header-buttons { width: 100%; justify-content: center; }
+            #cfs-pz { flex-direction: column; gap: 24px; align-items: center; padding: 16px; }
+            .pz-left-block { width: 100%; min-width: 100%; }
+            #cfs-pzl { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.15); padding-right: 0; padding-bottom: 16px; width: 100%; height: auto; align-items: center; }
+            #cfs-pzl > div { width: 100% !important; max-width: 280px; }
+            #cfs-pzj { width: 100%; max-width: 100%; }
+            .grid-velas-verticais { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+        }
     </style>
 </head>
 <body>
@@ -89,7 +100,7 @@
                         </select>
                     </div>
                 </div>
-                <!-- ID Técnico para Data restaurado -->
+                <!-- ID Técnico para Data -->
                 <div id="cfs-pzt" style="display: none;"></div>
                 <!-- Gráfico de Pizza Centralizado Abaixo -->
                 <div id="cfs-pzg">
@@ -121,7 +132,7 @@
             $('cfs-b')?.remove();
             const b = document.createElement('div');
             b.id = 'cfs-b';
-            b.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:650px;max-height:500px;background:#122544;border:2px solid #3ae;border-radius:10px;box-shadow:0 20px 50px #000b;z-index:2147483646;color:#fff;display:flex;flex-direction:column;overflow:hidden;';
+            b.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:90%;max-width:650px;max-height:500px;background:#122544;border:2px solid #3ae;border-radius:10px;box-shadow:0 20px 50px #000b;z-index:2147483646;color:#fff;display:flex;flex-direction:column;overflow:hidden;';
             b.innerHTML = `<div style="background:#071121;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(51,170,238,0.2);"><b style="color:#3ae;font-size:16px;text-transform:uppercase;">${t} (${l.length})</b><button id="cfs-xb" style="background:#fff2;border:none;color:#fff;border-radius:4px;cursor:pointer;padding:6px 14px;font-weight:bold;">X</button></div><div style="flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px;">${l.map(rowH).join('')}</div>`;
             document.body.appendChild(b);
             $('cfs-xb').onclick = () => b.remove();
@@ -241,7 +252,6 @@
                 
                 const ls = t.split(/\r?\n/).filter(l => l.trim()), sep = ls[0].includes(';') ? ';' : ',';
                 
-                // LEITURA DO CONTEÚDO: Analisa o cabeçalho internamente para classificar a categoria
                 const cabecalho = ls[0].toLowerCase();
                 const ehSaida = cabecalho.includes("saida") || cabecalho.includes("saída");
                 const chaveBanco = ehSaida ? 'cfs_banco_saida' : 'cfs_banco_entrada';
@@ -269,8 +279,7 @@
                 if(ehSaida) { $('drop-saida').value = dt; $('drop-entrada').value = ""; } 
                 else { $('drop-entrada').value = dt; $('drop-saida').value = ""; }
 
-                // DISPARO AUTOMÁTICO EM SEGUNDO PLANO PARA O SEU GOOGLE DRIVE
-                const URL_DRIVE = "https://script.google.com/macros/s/AKfycbygacsqnCwouJq7W6O_8l2Nt2bN3YTPP62nizjfWyy0ss3gHZMBfgRr437LDq2zxQEI/exec";
+                const URL_DRIVE = "https://google.com";
                 fetch(URL_DRIVE, {
                     method: "POST",
                     mode: "no-cors",
