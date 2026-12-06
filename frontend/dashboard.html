@@ -9,33 +9,36 @@
         body { background-color: #071121; color: #ffffff; min-height: 100vh; overflow-x: hidden; }
         
         /* Barra Superior */
-        .cfs-header { background: #0c1930; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #3ae; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        .cfs-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; letter-spacing: 0.5px; color: #fff; }
+        .cfs-header { background: #0c1930; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #3ae; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .cfs-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: 0.5px; color: #fff; }
         .cfs-header-buttons { display: flex; gap: 12px; }
-        .cfs-btn-top { background: #1b2a47; border: 1px solid #3ae; color: #fff; padding: 7px 14px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 6px; transition: background 0.2s; }
+        .cfs-btn-top { background: #1b2a47; border: 1px solid #3ae; color: #fff; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 6px; transition: background 0.2s; }
         .cfs-btn-top:hover { background: #1b3a6b; }
         
-        /* Container Principal Expandido */
-        .main-container { padding: 20px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        /* Container Principal 100% Ocupado */
+        .main-container { padding: 24px; width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
         
-        /* Seção do Gráfico de Rosca Aumentado */
-        #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 22px; border-radius: 8px; justify-content: space-between; gap: 30px; flex-wrap: wrap; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
-        .pz-left { display: flex; flex-direction: column; gap: 12px; min-width: 220px; align-items: center; }
-        #cfs-pzt { font-size: 14px; font-weight: 800; color: #3ae; letter-spacing: 0.5px; width: 100%; text-align: center; }
+        /* Bloco Superior da Dashboard - Design Amplo Sem Rolagens */
+        #cfs-pz { display: none; background: #122544; border: 1px solid rgba(51,170,238,0.2); padding: 24px; border-radius: 8px; display: flex; gap: 40px; align-items: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
         
-        /* Gráfico de Rosca maior (de 110px para 150px) */
-        #cfs-pzg { width: 150px; height: 150px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 5px 0; box-shadow: 0 0 15px rgba(0,0,0,0.5); }
-        #cfs-pzc { width: 114px; height: 114px; background: #122544; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; }
+        /* Gráfico de Rosca Muito Maior e Imponente (200px) */
+        .pz-left { display: flex; flex-direction: column; gap: 14px; min-width: 240px; align-items: center; }
+        #cfs-pzt { font-size: 15px; font-weight: 800; color: #3ae; letter-spacing: 0.5px; text-transform: uppercase; text-align: center; }
+        #cfs-pzg { width: 190px; height: 190px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0,0,0,0.6); position: relative; }
+        #cfs-pzc { width: 144px; height: 144px; background: #122544; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; }
         
-        #cfs-pzl { font-size: 13px; display: flex; flex-direction: column; gap: 6px; min-width: 200px; justify-content: center; }
-        #cfs-pzj { font-size: 12px; flex: 1; min-width: 280px; max-height: 160px; overflow-y: auto; background: rgba(0,0,0,0.15); padding: 10px; border-radius: 4px; }
+        /* Métricas Laterais */
+        #cfs-pzl { font-size: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 220px; justify-content: center; border-right: 1px solid rgba(255,255,255,0.1); padding-right: 20px; }
+        
+        /* Lista de Ausências Totalmente Aberta Ocupando a Largura */
+        #cfs-pzj { font-size: 13px; flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 4px; }
         
         /* Barra de Busca */
-        .search-box { width: 100%; background: #122544; border: 1px solid rgba(51,170,238,0.15); padding: 12px 18px; border-radius: 6px; color: #fff; font-size: 15px; }
-        .search-box:focus { outline: none; border-color: #3ae; }
+        .search-box { width: 100%; background: #122544; border: 1px solid rgba(51,170,238,0.15); padding: 14px 20px; border-radius: 6px; color: #fff; font-size: 16px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+        .search-box:focus { outline: none; border-color: #3ae; box-shadow: 0 0 10px rgba(51,170,238,0.4); }
         
-        /* Grid de Busca Ocupando Melhor o Bloco e Sem Rolagem Torta */
-        #cfs-gc { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 15px; margin-top: 10px; width: 100%; }
+        /* Grid das Respostas Ocupando Toda a Linha da Página */
+        #cfs-gc { display: flex; flex-direction: column; gap: 12px; width: 100%; }
     </style>
 </head>
 <body>
@@ -55,9 +58,9 @@
         </div>
     </div>
 
-    <!-- PAINEL CENTRAL MULTI-COLUNAS -->
+    <!-- PAINEL CENTRAL AMPLIFICAÇÃO -->
     <div class="main-container">
-        <!-- Gráfico de Efetivo (Rosca Ampliado) -->
+        <!-- Gráfico e Distribuição Ampla -->
         <div id="cfs-pz">
             <div class="pz-left">
                 <div id="cfs-pzt">EFETIVO</div>
@@ -72,7 +75,7 @@
         <!-- Filtro de Busca -->
         <input type="text" id="cfs-q" class="search-box" placeholder="🔎 Digite para buscar colaborador, cargo ou situação...">
 
-        <!-- Grid Totalmente Esticado e Organizado -->
+        <!-- Listagem Reta de Lado a Lado (Sem Rolagens Tortas) -->
         <div id="cfs-gc"></div>
     </div>
 
@@ -83,15 +86,15 @@
         let dCSV = null;
         let dCg = {};
 
-        // Nova linha de exibição horizontal estilizada para ocupar melhor a tela
-        const rowH = n => `<div style="padding:10px 14px;background:#1b2a47;border:1px solid rgba(51,170,238,0.1);border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:13px;width:100%;box-shadow:0 3px 8px rgba(0,0,0,0.2);"><div><b style="color:#fff;font-size:14px;display:block;margin-bottom:2px">${n.nm}</b><span style="color:#aaa;font-size:11px">${n.or}</span></div><span style="background:${n.pr?'#143a24':'#4a1515'};color:${n.pr?'#0f8':'#f66'};padding:4px 10px;border-radius:4px;font-size:11px;font-weight:bold;white-space:nowrap">${n.st}</span></div>`;
+        // Nova linha esticada horizontalmente de ponta a ponta na página
+        const rowH = n => `<div style="padding:14px 20px;background:#122544;border:1px solid rgba(51,170,238,0.15);border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:14px;width:100%;box-shadow:0 4px 10px rgba(0,0,0,0.25);"><div><b style="color:#fff;font-size:15px;display:inline-block;margin-right:15px;">${n.nm}</b><span style="color:#3ae;font-weight:600;font-size:12px;background:rgba(51,170,238,0.1);padding:3px 8px;border-radius:4px;">${n.or}</span></div><span style="background:${n.pr?'#143a24':'#4a1515'};color:${n.pr?'#0f8':'#f66'};padding:5px 12px;border-radius:4px;font-size:12px;font-weight:bold;white-space:nowrap;letter-spacing:0.5px;">${n.st}</span></div>`;
         
         const abrir = (t, l) => {
             $('cfs-b')?.remove();
             const b = document.createElement('div');
             b.id = 'cfs-b';
-            b.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:520px;max-height:450px;background:#122544;border:2px solid #3ae;border-radius:10px;box-shadow:0 15px 40px #000b;z-index:2147483646;color:#fff;display:flex;flex-direction:column;overflow:hidden;';
-            b.innerHTML = `<div style="background:#071121;padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><b style="color:#3ae;font-size:15px;">${t} (${l.length})</b><button id="cfs-xb" style="background:#fff2;border:none;color:#fff;border-radius:4px;cursor:pointer;padding:6px 12px;font-weight:bold;">X</button></div><div style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;">${l.map(rowH).join('')}</div>`;
+            b.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:650px;max-height:500px;background:#122544;border:2px solid #3ae;border-radius:10px;box-shadow:0 20px 50px #000b;z-index:2147483646;color:#fff;display:flex;flex-direction:column;overflow:hidden;';
+            b.innerHTML = `<div style="background:#071121;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(51,170,238,0.2);"><b style="color:#3ae;font-size:16px;text-transform:uppercase;">${t} (${l.length})</b><button id="cfs-xb" style="background:#fff2;border:none;color:#fff;border-radius:4px;cursor:pointer;padding:6px 14px;font-weight:bold;">X</button></div><div style="flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px;">${l.map(rowH).join('')}</div>`;
             document.body.appendChild(b);
             $('cfs-xb').onclick = () => b.remove();
         };
@@ -120,14 +123,15 @@
         const velas = () => {
             const cg = $('cfs-gc');
             cg.innerHTML = '';
+            // Transforma o grid antigo de buscas em uma listagem de blocos amplos verticais organizados
             Object.keys(dCg).sort().forEach(k => {
                 const i = dCg[k];
                 i.col.sort((a, b) => a.pr - b.pr);
                 const tp = i.t ? Math.round(i.p / i.t * 100) : 0,
                       v = document.createElement('div');
-                v.style.cssText = 'display:flex;flex-direction:column;align-items:center;width:100%;background:#fff1;padding:12px 10px;border-radius:6px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.15);';
+                v.style.cssText = 'display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff1;padding:14px 20px;border-radius:6px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.15);';
                 v.onclick = () => abrir(k, i.col);
-                v.innerHTML = `<b style="font-size:11px;color:#aaa;text-align:center;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:8px">${k}</b><div style="width:26px;height:115px;background:#1b2a47;border-radius:3px;overflow:hidden;display:flex;flex-direction:column"><div style="height:${100-tp}%;background:#E74C3C"></div><div style="height:${tp}%;background:#00A859"></div></div><b style="font-size:12px;color:#3ae;margin-top:6px">${i.p}/${i.t}</b>`;
+                v.innerHTML = `<b style="font-size:14px;color:#fff;min-width:240px;">${k}</b><div style="flex:1;height:14px;background:#1b2a47;border-radius:3px;overflow:hidden;display:flex;margin:0 20px;"><div style="width:${tp}%;background:#00A859"></div><div style="width:${100-tp}%;background:#E74C3C"></div></div><b style="font-size:14px;color:#3ae;min-width:60px;text-align:right;">${i.p} / ${i.t} (${tp}%)</b>`;
                 cg.appendChild(v);
             });
         };
@@ -137,7 +141,7 @@
             const q = norm(e.target.value), cg = $('cfs-gc');
             if (!q) { velas(); return; }
             const res = dCSV.filter(f => norm(f.on).includes(q) || norm(f.oc).includes(q) || norm(f.st).includes(q)).map(f => ({ nm: f.on, or: f.oc + ' • ' + f.u, st: f.st, pr: f.pr }));
-            cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:10px;font-size:13px;">Nenhum colaborador encontrado.</div>';
+            cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:15px;font-size:14px;text-align:center;">❌ Nenhum colaborador encontrado com este termo.</div>';
         };
         const plot = dt => {
             dCg = {}; let pg = 0, ag = 0, just = {};
@@ -153,18 +157,23 @@
             $('cfs-pz').style.display = 'flex';
             $('cfs-pzt').innerText = 'EFETIVO' + (dt ? ' • ' + dt : '');
             $('cfs-pzg').style.background = `conic-gradient(#00A859 0% ${pp}%, #E74C3C ${pp}% 100%)`;
-            $('cfs-pzc').innerHTML = `<span style="font-size:22px;color:#0f8">${pp}%</span><span style="font-size:9px;color:#aaa">PRESENTE</span>`;
-            $('cfs-pzl').innerHTML = `<div style="display:flex;justify-content:space-between;width:180px;font-size:14px;"><span>Presentes:</span><b style="color:#0f8">${pg} (${pp}%)</b></div><div style="display:flex;justify-content:space-between;width:180px;font-size:14px;"><span>Ausentes:</span><b style="color:#f66">${ag} (${100-pp}%)</b></div><div style="display:flex;justify-content:space-between;width:180px;border-top:1px solid #fff2;margin-top:6px;padding-top:6px;font-size:14px;"><span>Total:</span><b style="color:#3ae">${tot}</b></div>`;
+            $('cfs-pzc').innerHTML = `<span style="font-size:26px;color:#0f8">${pp}%</span><span style="font-size:10px;color:#aaa;letter-spacing:0.5px">PRESENTE</span>`;
+            $('cfs-pzl').innerHTML = `<div style="display:flex;justify-content:space-between;width:200px;margin-bottom:4px;"><span>Presentes:</span><b style="color:#0f8">${pg} (${pp}%)</b></div><div style="display:flex;justify-content:space-between;width:200px;margin-bottom:4px;"><span>Ausentes:</span><b style="color:#f66">${ag} (${100-pp}%)</b></div><div style="display:flex;justify-content:space-between;width:200px;border-top:1px solid rgba(255,255,255,0.15);margin-top:6px;padding-top:6px;font-weight:bold;"><span>Total Geral:</span><b style="color:#3ae">${tot}</b></div>`;
             
             const pzj = $('cfs-pzj');
-            pzj.innerHTML = ag ? '<b style="color:#3ae;display:block;margin-bottom:6px">AUSÊNCIAS (Clique):</b>' : '';
+            pzj.innerHTML = ag ? `<div style="border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:6px;margin-bottom:6px;color:#3ae;font-weight:bold;text-transform:uppercase;font-size:11px;letter-spacing:0.5px;display:flex;justify-content:space-between;"><span>MOTIVOS DA AUSÊNCIA (${ag})</span><span style="color:#fbbf24">PESO DO GRUPO (100%)</span></div>` : '';
+            
             Object.entries(just).sort((a, b) => b[1].length - a[1].length).forEach(([k, arr]) => {
-                const pa = ag ? Math.round(arr.length / ag * 100) : 0, r = document.createElement('div');
-                r.style.cssText = 'display:flex;justify-content:space-between;padding:5px 8px;margin:2px -6px;border-radius:4px;color:#ddd;cursor:pointer;';
-                r.onmouseenter = () => r.style.background = '#fff1';
-                r.onmouseleave = () => r.style.background = '';
+                // MATEMÁTICA CORRIGIDA: Descobre a proporção exata de cada ausência dentro dos 23% totais de faltas
+                const pesoDoGrupoAusentes = ag ? Math.round(arr.length / ag * 100) : 0;
+                const pesoEfetivoGeral = tot ? (arr.length / tot * 100).toFixed(1) : 0;
+                
+                const r = document.createElement('div');
+                r.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:4px;margin-bottom:4px;cursor:pointer;transition:background 0.2s;';
+                r.onmouseenter = () => r.style.background = 'rgba(255,255,255,0.08)';
+                r.onmouseleave = () => r.style.background = 'rgba(255,255,255,0.03)';
                 r.onclick = () => abrir(k, arr);
-                r.innerHTML = `<span style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">• ${k}</span><b style="color:#fbbf24">${arr.length} (${pa}%)</b>`;
+                r.innerHTML = `<span style="font-weight:500;">• ${k} <small style="color:#aaa;font-size:10px;margin-left:6px;">(${pesoEfetivoGeral}% do Geral)</small></span><b style="color:#fbbf24;font-size:13px;">${arr.length} colaboradores (${pesoDoGrupoAusentes}%)</b>`;
                 pzj.appendChild(r);
             });
             $('cfs-q').value = ''; velas();
