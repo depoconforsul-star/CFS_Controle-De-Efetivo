@@ -77,7 +77,6 @@
         </div>
         <div class="cfs-header-buttons">
             <button id="btn-csv" class="cfs-btn-top" style="border-color:#00A859; color:#0f8;">📥 Carga de CSV</button>
-            <button onclick="exportarHTMLOffline()" class="cfs-btn-top" style="border-color:#F58220; color:#fbbf24;">💾 Salvar Offline (Celular)</button>
             <button onclick="acessarDadosMestre()" class="cfs-btn-top">🔒 Dados Mestre</button>
         </div>
     </div>
@@ -116,35 +115,12 @@
         <div id="cfs-gc" class="grid-velas-verticais"></div>
     </div>
 
-    <!-- BLOCO DE MEMÓRIA EMBUTIDA PARA USO OFFLINE NO CELULAR -->
-    <script id="cfs-memoria-embutida" type="application/json">{"entrada":{},"saida":{}}</script>
-
     <script>
         const $ = id => document.getElementById(id);
         const norm = str => (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
         
-        // LINK OFICIAL DA IMPLANTAÇÃO GOOGLE APPS SCRIPT
-        const URL_DRIVE = "https://script.google.com/macros/s/AKfycbwhb-WlYHGbnrJZnb63tMUE5HnM7VEevLOeBVmzZqg-fAK1g4DrO8HO6zjz_-ZsXcY/exec";
-
-        // CARREGA MEMÓRIA EMBUTIDA NO ARQUIVO (SE HOUVER) PARA O NAVEGADOR DO CELULAR
-        (function restaurarMemoriaEmbutida() {
-            try {
-                const elMem = $('cfs-memoria-embutida');
-                if (elMem && elMem.textContent.trim()) {
-                    const dadosEmbutidos = JSON.parse(elMem.textContent);
-                    if (dadosEmbutidos.entrada && Object.keys(dadosEmbutidos.entrada).length > 0) {
-                        const aktualEntrada = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
-                        localStorage.setItem('cfs_banco_entrada', JSON.stringify({ ...dadosEmbutidos.entrada, ...aktualEntrada }));
-                    }
-                    if (dadosEmbutidos.saida && Object.keys(dadosEmbutidos.saida).length > 0) {
-                        const aktualSaida = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
-                        localStorage.setItem('cfs_banco_saida', JSON.stringify({ ...dadosEmbutidos.saida, ...aktualSaida }));
-                    }
-                }
-            } catch (e) {
-                console.warn("Sem memória embutida válida:", e);
-            }
-        })();
+        // LEMBRETE: SUBSTITUA PELO SEU NOVO LINK GERADO APÓS DAR NOME AO PROJETO (.gs)
+        const URL_DRIVE = "https://google.com";
 
         let dCSV = null;
         let dCg = {};
@@ -205,41 +181,36 @@
             cg.innerHTML = res.length ? res.map(rowH).join('') : '<div style="color:#aaa;padding:20px;font-size:14px;text-align:center;width:100%;">❌ Nenhum colaborador encontrado com este termo.</div>';
         };
 
-        // ======= SINCRONIZAÇÃO NUVEM + CACHE LOCAL (CORRIGIDO) =======
+        // ======= COMUNICAÇÃO DIRETA E EXCLUSIVA VIA NUVEM =======
         const atualizarDrops = async () => {
-            const localEntradas = Object.keys(JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}'));
-            const localSaidas = Object.keys(JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}'));
-
             let nuvemEntradas = [];
             let nuvemSaidas = [];
 
-            if (window.location.protocol !== 'file:' && window.location.protocol !== 'content:') {
-                try {
-                    const resp = await fetch(URL_DRIVE + "?t=" + Date.now(), { redirect: "follow" });
-                    const nuvem = await resp.json();
-                    nuvemEntradas = nuvem.entradas || [];
-                    nuvemSaidas = nuvem.saidas || [];
-                } catch (e) {
-                    console.warn("Falha ao ler nuvem, usando metadados locais:", e);
-                }
+            try {
+                const resp = await fetch(URL_DRIVE + "?t=" + Date.now(), { redirect: "follow" });
+                const nuvem = await resp.json();
+                nuvemEntradas = nuvem.entradas || [];
+                nuvemSaidas = nuvem.saidas || [];
+            } catch (e) {
+                console.error("Erro de conexão com o banco na nuvem:", e);
+                $('drop-entrada').innerHTML = '<option value="">Erro ao carregar...</option>';
+                $('drop-saida').innerHTML = '<option value="">Erro ao carregar...</option>';
+                return;
             }
 
-            const todasEntradas = [...new Set([...nuvemEntradas, ...localEntradas])].sort();
-            const todasSaidas = [...new Set([...nuvemSaidas, ...localSaidas])].sort();
-
             $('drop-entrada').innerHTML = '<option value="">Selecione o Dia...</option>' + 
-                todasEntradas.map(d => `<option value="${d}">${d}</option>`).join('');
+                nuvemEntradas.sort().map(d => `<option value="${d}">${d}</option>`).join('');
                 
             $('drop-saida').innerHTML = '<option value="">Selecione o Dia...</option>' + 
-                todasSaidas.map(d => `<option value="${d}">${d}</option>`).join('');
+                nuvemSaidas.sort().map(d => `<option value="${d}">${d}</option>`).join('');
 
             if (!dCSV) {
-                if (todasSaidas.length > 0) {
-                    const ultimoDia = todasSaidas[todasSaidas.length - 1];
+                if (nuvemSaidas.length > 0) {
+                    const ultimoDia = nuvemSaidas.sort()[nuvemSaidas.length - 1];
                     $('drop-saida').value = ultimoDia;
                     carregarDia(ultimoDia, 'cfs_banco_saida');
-                } else if (todasEntradas.length > 0) {
-                    const ultimoDia = todasEntradas[todasEntradas.length - 1];
+                } else if (nuvemEntradas.length > 0) {
+                    const ultimoDia = nuvemEntradas.sort()[nuvemEntradas.length - 1];
                     $('drop-entrada').value = ultimoDia;
                     carregarDia(ultimoDia, 'cfs_banco_entrada');
                 }
@@ -251,32 +222,20 @@
             const textoAnterior = $('btn-csv').innerText;
             $('btn-csv').innerText = '⏳ Baixando...';
             
-            if (window.location.protocol !== 'file:' && window.location.protocol !== 'content:') {
-                try {
-                    const resp = await fetch(`${URL_DRIVE}?acao=ler&categoria=${categoria}&data=${encodeURIComponent(dia)}&t=${Date.now()}`, { redirect: "follow" });
-                    const res = await resp.json();
-                    if (res.dadosCSV) {
-                        dCSV = res.dadosCSV;
-                        let banco = JSON.parse(localStorage.getItem(categoria) || '{}');
-                        banco[dia] = dCSV;
-                        localStorage.setItem(categoria, JSON.stringify(banco));
-                        $('btn-csv').innerText = '📥 Carga de CSV (' + dCSV.length + ')';
-                        plot(dia);
-                        return;
-                    }
-                } catch (e) {
-                    console.warn("Erro de rede, buscando no cache interno...", e);
+            try {
+                const resp = await fetch(`${URL_DRIVE}?acao=ler&categoria=${categoria}&data=${encodeURIComponent(dia)}&t=${Date.now()}`, { redirect: "follow" });
+                const res = await resp.json();
+                if (res.dadosCSV) {
+                    dCSV = res.dadosCSV;
+                    $('btn-csv').innerText = '📥 Carga de CSV (' + dCSV.length + ')';
+                    plot(dia);
+                } else {
+                    alert("❌ Dados não encontrados na nuvem para este dia.");
+                    $('btn-csv').innerText = textoAnterior;
                 }
-            }
-
-            let banco = JSON.parse(localStorage.getItem(categoria) || '{}');
-            if (banco[dia]) {
-                dCSV = banco[dia];
-                $('btn-csv').innerText = '📥 Carga de CSV (' + dCSV.length + ')';
-                plot(dia);
-                alert("ℹ️ Modo Offline: Exibindo dados locais deste dispositivo.");
-            } else {
-                alert("❌ Erro: Registro indisponível na nuvem e no cache deste aparelho.");
+            } catch (e) {
+                console.error("Falha ao baixar dados do dia:", e);
+                alert("❌ Erro de Rede: Não foi possível obter os dados da nuvem. Verifique o console.");
                 $('btn-csv').innerText = textoAnterior;
             }
         };
@@ -324,15 +283,14 @@
                 const ls = t.split(/\r?\n/).filter(l => l.trim()), sep = ls[0].includes(';') ? ';' : ',';
                 const cabecalho = ls[0].toLowerCase();
                 const ehSaida = cabecalho.includes("saida") || cabecalho.includes("saída");
-                const chaveBanco = ehSaida ? 'cfs_banco_saida' : 'cfs_banco_entrada';
 
                 let dt = ''; ls.slice(1).forEach(l => { const c = l.replace(/"/g, '').split(sep); if (!dt && c[3]) dt = c[3].trim(); });
                 if (!dt) { alert("❌ Erro: Data do relatório não encontrada!"); return; }
 
                 const seletorAtual = ehSaida ? $('drop-saida') : $('drop-entrada');
-                const jaExisteNaNuvem = Array.from(seletorAtual.options).some(opt => opt.value === dt);
-                if (jaExisteNaNuvem) { 
-                    alert(`❌ Erro: O CSV do dia ${dt} para esta categoria já está salvo!\nCarga bloqueada para evitar duplicidade.`); 
+                const jaExisteNoDrop = Array.from(seletorAtual.options).some(opt => opt.value === dt);
+                if (jaExisteNoDrop) { 
+                    alert(`❌ Erro: O CSV do dia ${dt} já consta como carregado!\nCarga bloqueada para evitar duplicidade.`); 
                     return; 
                 }
 
@@ -364,18 +322,13 @@
                     });
                     const resJson = await respPost.json();
                     if (resJson.sucesso) {
-                        let banco = JSON.parse(localStorage.getItem(chaveBanco) || '{}');
-                        banco[dt] = mp; 
-                        localStorage.setItem(chaveBanco, JSON.stringify(banco));
-                        dCSV = mp; 
-                        plot(dt);
-                        alert(`✔️ Sucesso: Relatório gravado no Google Drive e disponível para todos no dia ${dt}!`);
+                        alert(`✔️ Sucesso: Relatório gravado no Google Drive no dia ${dt}!`);
                     } else {
                         alert("❌ Erro: A nuvem rejeitou este arquivo. Motivo: " + resJson.erro);
                     }
                 } catch (err) {
                     console.error("Erro ao enviar para o Drive:", err);
-                    alert("❌ Erro de Rede: Não foi possível sincronizar com o Google Drive. A carga local foi cancelada.");
+                    alert("❌ Erro Crítico de Rede: Não foi possível alcançar o Google Drive.");
                 }
                 
                 $('btn-csv').innerText = '📥 Carga de CSV';
@@ -385,36 +338,6 @@
             };
             i.click();
         };
-
-        function exportarHTMLOffline() {
-            const bancoEntrada = JSON.parse(localStorage.getItem('cfs_banco_entrada') || '{}');
-            const bancoSaida = JSON.parse(localStorage.getItem('cfs_banco_saida') || '{}');
-            if (Object.keys(bancoEntrada).length === 0 && Object.keys(bancoSaida).length === 0) {
-                alert("⚠️ Memória local vazia.");
-                return;
-            }
-            const cloneDoc = document.documentElement.cloneNode(true);
-            const memScript = cloneDoc.querySelector('#cfs-memoria-embutida');
-            memScript.textContent = JSON.stringify({ entrada: bancoEntrada, saida: bancoSaida });
-            cloneDoc.querySelector('#cfs-pzt').style.display = 'none';
-            cloneDoc.querySelector('#cfs-pzg').style.background = '#1b2a47';
-            cloneDoc.querySelector('#cfs-pzc').innerHTML = '<span style="font-size:12px;color:#aaa;">SELECIONE O DIA</span>';
-            cloneDoc.querySelector('#cfs-pzl').innerHTML = '';
-            cloneDoc.querySelector('#cfs-pzj').innerHTML = '';
-            cloneDoc.querySelector('#cfs-gc').innerHTML = '';
-            cloneDoc.querySelector('#btn-csv').innerText = '📥 Carga de CSV';
-            const modalAberto = cloneDoc.querySelector('#cfs-b');
-            if (modalAberto) modalAberto.remove();
-
-            const htmlFinal = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
-            const blob = new Blob([htmlFinal], { type: "text/html;charset=utf-8" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Painel_CFS_Offline_${new Date().toISOString().slice(0, 10)}.html`;
-            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-            alert("✔️ Arquivo gerado para uso em celular offline!");
-        }
 
         function acessarDadosMestre() {
             const senhaMestreDefinida = "admin@cfs2026"; 
